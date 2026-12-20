@@ -680,7 +680,7 @@
     }
     mesh(screen,new THREE.BoxGeometry(5.7,.1,.24),frameMat,[0,4.02,.1]);
     mesh(screen,new THREE.BoxGeometry(5.7,.1,.24),frameMat,[0,-4.02,.1]);
-    screen.scale.setScalar(1.72);
+    screen.scale.setScalar(2.08);
     World.scene.add(screen);
     World.mirrorAboutScreen=screen;
     World.mirrorPortalOpen=false;
