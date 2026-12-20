@@ -574,7 +574,10 @@
     if(World.mode!=="world")return;
     World.mode="watch";World.yaw=0;World.pitch=0;
     const p=World.watch.getWorldPosition(new THREE.Vector3());
-    tweenFocus([p.x,p.y+3.2,p.z+7.5],[p.x+2.4,p.y,p.z],1.45);
+    // Look straight down, with the watch framed left of the existing timeline panel.
+    const targetX=p.x+3.5;
+    World.camera.up.set(0,0,-1);
+    tweenFocus([targetX,p.y+9.4,p.z],[targetX,p.y,p.z],1.45);
     event("mode",{mode:"watch"});
     event("timeline",{slot:World.timelineSlot});
   }
@@ -582,6 +585,7 @@
   function enterPainting() {
     if(World.mode!=="world" || World.travel<.08)return;
     World.mode="painting";World.yaw=0;World.pitch=0;
+    World.camera.up.set(0,1,0);
     const p=World.painting.localToWorld(new THREE.Vector3(0,5.9,.95));
     tweenFocus([p.x,p.y+.3,p.z+6.2],[p.x,p.y,p.z],1.45);
     if(World.projection)World.projection.visible=true;
@@ -592,6 +596,7 @@
     if(World.mode==="world")return;
     const previous=World.mode;
     World.mode="world";
+    World.camera.up.set(0,1,0);
     if(World.projection)World.projection.visible=false;
     const pose=poseAt(World.travel);
     tweenFocus(pose.p.toArray(),pose.target.toArray(),1.3);
