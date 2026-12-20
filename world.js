@@ -608,7 +608,9 @@
     World.mode="painting";World.yaw=0;World.pitch=0;
     World.camera.up.set(0,1,0);
     const p=World.painting.localToWorld(new THREE.Vector3(0,5.9,.95));
-    tweenFocus([p.x,p.y+.3,p.z+6.2],[p.x,p.y,p.z],1.45);
+    // Lower the viewpoint and aim slightly below the painting's centre so the artwork
+    // sits higher in the viewport, clear of the fixed project information card.
+    tweenFocus([p.x,p.y-.45,p.z+6.2],[p.x,p.y-.85,p.z],1.45);
     if(World.projection)World.projection.visible=true;
     event("mode",{mode:"painting"});event("project",{index:0});
   }
