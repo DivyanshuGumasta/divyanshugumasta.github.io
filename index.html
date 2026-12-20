@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08090c">
+  <meta name="description" content="Enter the archive of Divyanshu Gumasta — a software developer exploring intelligent systems and useful software.">
+  <title>Divyanshu Gumasta — The Grey Archive</title>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="game" aria-label="Interactive 3D portfolio">
+    <div id="world" role="application" aria-label="Three-dimensional archive. Drag to look around, use the mouse wheel to drift, and click the pocket watch or book to inspect them."></div>
+    <div class="atmosphere" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="identity">
+      <a href="#" class="sigil" id="home-sigil" aria-label="Return to the beginning">D</a>
+      <div class="identity-copy">
+        <span class="identity-name">DIVYANSHU GUMASTA</span>
+        <span class="identity-role">SOFTWARE DEVELOPER <i>·</i> AI / ML</span>
+      </div>
+    </header>
+
+    <div class="world-index" aria-hidden="true">
+      <span>THE GREY ARCHIVE</span>
+      <span class="index-rule"></span>
+      <span id="world-depth">DEPTH 00.0</span>
+    </div>
+
+    <section class="intro-mark" id="intro-mark" aria-label="Introduction">
+      <p class="eyebrow">A PLACE BETWEEN WORLDS</p>
+      <h1>Some things<br>are <em>found.</em></h1>
+      <p class="intro-subtitle">A living archive of things I've built,<br>and the ideas that led me here.</p>
+    </section>
+
+    <div class="object-prompt" id="object-prompt" aria-live="polite">
+      <span class="prompt-key">CLICK</span>
+      <span id="prompt-text">TO INSPECT</span>
+    </div>
+
+    <div class="controls-hint" id="controls-hint">
+      <span><b>DRAG</b> LOOK AROUND</span>
+      <span class="hint-separator">·</span>
+      <span><b>SCROLL</b> DRIFT THROUGH THE FOG</span>
+      <span class="hint-separator">·</span>
+      <span><b>CLICK</b> EXAMINE ARTEFACTS</span>
+    </div>
+
+    <div class="travel-indicator" aria-hidden="true">
+      <span class="travel-line"><i id="travel-marker"></i></span>
+      <span class="travel-label">DRIFT</span>
+    </div>
+
+    <div class="crosshair" id="crosshair" aria-hidden="true"><i></i><i></i></div>
+
+    <section class="inspect-panel" id="watch-panel" aria-hidden="true" aria-labelledby="watch-title">
+      <div class="panel-topline">
+        <span>ARTEFACT / 01</span>
+        <button class="close-inspect" type="button" data-close aria-label="Return to the world">RETURN <span>↶</span></button>
+      </div>
+      <div class="panel-body">
+        <p class="eyebrow">A MEASURE OF TIME</p>
+        <h2 id="watch-title">The <em>hours</em><br>I've carried.</h2>
+        <p class="panel-instruction">The dial turns beneath a fixed hand. Scroll to move through the marks.</p>
+        <div class="timeline-readout" aria-live="polite">
+          <span class="readout-time" id="watch-time">12</span>
+          <div>
+            <p class="readout-date" id="watch-date">THE PRESENT</p>
+            <h3 id="watch-event">Still becoming.</h3>
+            <p id="watch-description">A few moments make a journey. The rest are the quiet work between them.</p>
+          </div>
+        </div>
+        <div class="panel-bottomline"><span>SCROLL TO TURN THE DIAL</span><span>ESC TO RETURN</span></div>
+      </div>
+    </section>
+
+    <section class="inspect-panel book-panel" id="book-panel" aria-hidden="true" aria-labelledby="book-title">
+      <div class="panel-topline">
+        <span>ARTEFACT / 02</span>
+        <button class="close-inspect" type="button" data-close aria-label="Return to the world">RETURN <span>↶</span></button>
+      </div>
+      <div class="panel-body">
+        <p class="eyebrow">THE FIELD BOOK</p>
+        <div class="book-count"><span id="project-count">01 / 05</span><span>SELECTED WORK</span></div>
+        <h2 id="book-title">Monsoon<em>Cast.</em></h2>
+        <p class="book-subtitle" id="book-subtitle">30-day rainfall forecasting for farmers</p>
+        <div class="book-description" id="book-description">
+          <p>A longer view of rainfall, built to support decisions across a season.</p>
+        </div>
+        <div class="book-stack" id="book-stack"></div>
+        <div class="book-controls">
+          <button class="project-step" id="project-prev" type="button" aria-label="Previous project">← <span>PREVIOUS</span></button>
+          <div class="project-dots" id="project-dots" aria-label="Choose project"></div>
+          <button class="project-step" id="project-next" type="button" aria-label="Next project"><span>NEXT</span> →</button>
+        </div>
+        <div class="panel-bottomline"><span>SCROLL OR TURN THE PAGE</span><span>ESC TO RETURN</span></div>
+      </div>
+    </section>
+
+    <div class="return-notice" id="return-notice" aria-live="polite">THE ARCHIVE IS QUIET AGAIN.</div>
+    <div class="loading-screen" id="loading-screen">
+      <div class="loading-emblem">D</div>
+      <p>THE GREY ARCHIVE</p>
+      <span>GATHERING THE FOG</span>
+    </div>
+    <div class="webgl-fallback" id="webgl-fallback" hidden>
+      <div class="fallback-copy">
+        <p class="eyebrow">THE ARCHIVE</p>
+        <h1>Some things<br>are <em>found.</em></h1>
+        <p>This experience needs WebGL to render its 3D world. Please try a recent browser with hardware acceleration enabled.</p>
+        <a href="mailto:divyanshugumasta4933@gmail.com">Contact Divyanshu ↗</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="data.js"></script>
+  <script src="world.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
