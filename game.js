@@ -71,8 +71,12 @@
   function showMode(mode) {
     const isWatch = mode === "watch";
     const isPainting = mode === "painting";
+    const isAstrolabe = mode === "astrolabe";
+    const isPortal = mode === "portal";
     const watchPanel = byId("watch-panel");
     const paintingPanel = byId("painting-panel");
+    const astrolabePanel = byId("astrolabe-panel");
+    const portalPanel = byId("portal-panel");
     const controls = byId("controls-hint");
     const travel = document.querySelector(".travel-indicator");
     const intro = byId("intro-mark");
@@ -81,6 +85,8 @@
 
     setPanel(watchPanel, isWatch);
     setPanel(paintingPanel, isPainting);
+    setPanel(astrolabePanel, isAstrolabe);
+    setPanel(portalPanel, isPortal);
     controls.classList.toggle("is-hidden", mode !== "world");
     travel.style.opacity = mode === "world" ? ".7" : "0";
     prompt.classList.remove("visible");
@@ -92,6 +98,10 @@
     } else if (mode === "painting") {
       updateProject(projectIndex);
       window.setTimeout(() => byId("painting-panel").querySelector("[data-close]").focus(), 420);
+    } else if (mode === "astrolabe") {
+      window.setTimeout(() => byId("astrolabe-panel").querySelector("[data-close]").focus(), 420);
+    } else if (mode === "portal") {
+      window.setTimeout(() => byId("portal-github").focus(), 420);
     } else if (lastFocused && typeof lastFocused.focus === "function") {
       lastFocused.focus({ preventScroll: true });
     }
@@ -111,6 +121,13 @@
   document.addEventListener("DOMContentLoaded", () => {
     buildProjectDots();
     updateProject(0);
+
+    // Read destinations from the identity data so the mirror remains the single
+    // source of contact links.
+    byId("portal-github").href = data.identity.github;
+    byId("portal-linkedin").href = data.identity.linkedin;
+    byId("portal-email").href = "mailto:" + data.identity.email;
+    byId("portal-email-address").textContent = data.identity.email;
 
     byId("project-prev").addEventListener("click", () => stepProject(-1));
     byId("project-next").addEventListener("click", () => stepProject(1));
