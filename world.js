@@ -341,6 +341,8 @@
     mesh(hourPivot,new THREE.ConeGeometry(.055,.12,8),brass,[0,.39,.02],[0,0,0]);
     // The minute hand is independent: the dial rotates beneath it.
     const minutePivot=new THREE.Group();root.add(minutePivot);
+    // Keep the fixed minute hand aimed to the right (3 o'clock).
+    minutePivot.rotation.z=-Math.PI/2;
     mesh(minutePivot,new THREE.BoxGeometry(.025,.56,.018),mat(0xe4d7b5,.28,.75),[0,.28,.155]);
     mesh(minutePivot,new THREE.SphereGeometry(.055,12,12),brass,[0,0,.17]);
     mesh(root,new THREE.CylinderGeometry(.1,.1,.18,24),brass,[0,0,.19]);
@@ -625,8 +627,9 @@
 
   function updateWatch(deltaY) {
     if(!World.timelineDial)return;
-    World.timelineDial.rotation.z += -deltaY*.0044;
-    const index=((Math.round(-World.timelineDial.rotation.z/(Math.PI/6))%12)+12)%12;
+    World.timelineDial.rotation.z += deltaY*.0044;
+    // The fixed hand is at 3 o'clock, so slot 3 is the dial's zero angle.
+    const index=((Math.round(World.timelineDial.rotation.z/(Math.PI/6))+3)%12+12)%12;
     const slot=index===0?12:index;
     if(slot!==World.timelineSlot){
       World.timelineSlot=slot;
@@ -839,7 +842,7 @@
   World.setTimelineSlot=slot=>{
     const index=slot===12?0:slot;
     World.timelineSlot=slot;
-    World.timelineDial.rotation.z=-index*(Math.PI/6);
+    World.timelineDial.rotation.z=(index-3)*(Math.PI/6);
     event("timeline",{slot});
   };
   window.ArchiveWorld=World;
