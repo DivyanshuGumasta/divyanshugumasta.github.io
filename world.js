@@ -11,9 +11,8 @@
     watch: null, painting: null, returnStone: null,
     astrolabe: null, astrolabeRings: [],
     mirror: null, mirrorSurface: null, mirrorMaterial: null, mirrorPortalMaterial: null,
-    mirrorSilhouette: null, mirrorCubeCamera: null, mirrorCubeTarget: null, portalCore: null,
-    mirrorAboutScreen: null, mirrorContactNodes: [], mirrorPortalOpen: false, mirrorLastUpdate: 0,
-    mirrorTraveller: null,
+    mirrorCubeCamera: null, mirrorCubeTarget: null, portalCore: null,
+    mirrorAboutScreen: null, aboutScreenPath: [], mirrorContactNodes: [], mirrorPortalOpen: false, mirrorLastUpdate: 0,
     tableGroup: null, tableBaseX: 0, watchTableShift: 0,
     timelineDial: null, minuteHand: null,
     projection: null, projectModels: [],
@@ -21,12 +20,18 @@
     onInteract: null, timelineSlot: 12,
     reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     cameraPath: [
-      // Opening view: set back and left of the table, looking slightly across it to the right.
+      // 0 — opening view: far enough back that approaching the archive feels like travel.
       { position: [-2.6, 11.2, 23.5], target: [1.4, 3.2, -1] },
-      { position: [-1.8, 8.5, -7.5], target: [-1.8, 5.9, -23.5] },
-      { position: [1.8, 9.2, -12], target: [0, 7.0, -46] },
-      { position: [-1.5, 12.0, -37], target: [0, 8.5, -69] },
-      { position: [0, 16.0, -63], target: [0, 10.0, -99] }
+      // 1 — face the painting on its central pillar.
+      { position: [-1.8, 8.25, -15.2], target: [-1.8, 5.9, -24.5] },
+      // 2 — pass the neighbouring pillar beside the painting.
+      { position: [5.1, 7.6, -17.4], target: [7.0, 5.6, -27.0] },
+      // 3 — travel through the distant arch.
+      { position: [15.6, 7.4, -38.8], target: [16.0, 5.7, -49.0] },
+      // 4 — arrive at the floating platform and the astrolabe.
+      { position: [19.1, 8.5, -49.8], target: [19.0, 6.25, -58.0] },
+      // 5 — finish just below the mirror, looking up into its face.
+      { position: [19.0, 3.6, -67.5], target: [19.0, 15.3, -86.0] }
     ]
   };
 
@@ -547,7 +552,7 @@
     y+=18;
     c.fillStyle="#b99d6d";c.font="19px monospace";c.fillText("BUILT BY MAKING. REFINED BY TESTING.",72,y);
     c.fillStyle="rgba(222,216,203,.48)";c.font="17px monospace";
-    c.fillText("YOU ARE THE VISITOR. I MADE THE ARCHIVE.",72,925);
+    c.fillText("NO BODY. JUST A RECORD OF THE ONE WHO MADE IT.",72,925);
     const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
     return texture;
   }
@@ -562,78 +567,13 @@
     return texture;
   }
 
-  function makeTraveller() {
-    const root=new THREE.Group();
-    // The traveller stands on the near side of the mirror, facing into it.
-    // From the archive camera we see the back of the cloak; the mirror captures the front.
-    root.position.set(0,-8.2,8.5);
-    root.visible=false;
-
-    const robe=mat(0x202629,.96,.015);
-    const cloak=mat(0x151b1e,.98,.01);
-    const hood=mat(0x111719,.92,.025);
-    const trim=mat(0x8e7959,.48,.52);
-    const dark=mat(0x080d10,.98,0);
-    const glove=mat(0x252a2a,.93,.015);
-
-    const profile=[
-      new THREE.Vector2(.92,.06),new THREE.Vector2(1.02,.22),
-      new THREE.Vector2(.86,.72),new THREE.Vector2(.68,1.62),
-      new THREE.Vector2(.58,2.38),new THREE.Vector2(.72,3.22),
-      new THREE.Vector2(.56,3.62),new THREE.Vector2(.34,3.82)
-    ];
-    mesh(root,new THREE.LatheGeometry(profile,18),robe,[0,0,0]);
-
-    // A heavier rear mantle gives the silhouette a recognisable travelling-cloak shape.
-    mesh(root,new THREE.ConeGeometry(1.08,3.72,12,1),cloak,[0,1.88,.34],
-      [0,0,0],[1,.98,.82]);
-    for(let i=-2;i<=2;i++){
-      const x=i*.29;
-      mesh(root,new THREE.CylinderGeometry(.018,.055,2.75,5),mat(0x303638,.98,.01),
-        [x,1.72,.83+Math.abs(i)*.025],[0,0,i*.018]);
-    }
-
-    // Shoulder mantle and arms.
-    mesh(root,new THREE.SphereGeometry(.72,20,14),robe,[0,3.48,0],[0,0,0],[1,.48,.78]);
-    for(const side of [-1,1]){
-      mesh(root,new THREE.CylinderGeometry(.2,.27,1.68,10),cloak,
-        [side*.7,2.72,.02],[0,0,-side*.24]);
-      mesh(root,new THREE.SphereGeometry(.22,12,10),glove,
-        [side*.94,1.82,-.02],[0,0,0],[.9,1.1,.9]);
-      mesh(root,new THREE.CylinderGeometry(.17,.2,.62,8),robe,
-        [side*.34,.24,-.02],[0,0,-side*.04]);
-      mesh(root,new THREE.BoxGeometry(.36,.18,.66),dark,
-        [side*.34,.1,-.13]);
-    }
-
-    // Hooded head: the face is intentionally obscured, but the figure has a clear human form.
-    mesh(root,new THREE.SphereGeometry(.5,24,18),hood,[0,4.34,0],[0,0,0],[.92,1.13,.92]);
-    mesh(root,new THREE.SphereGeometry(.335,18,14),dark,[0,4.28,-.405],
-      [0,0,0],[.94,1.05,.3]);
-    mesh(root,new THREE.TorusGeometry(.48,.075,8,32),trim,[0,4.02,0],[Math.PI/2,0,0]);
-    mesh(root,new THREE.TorusGeometry(.63,.075,8,36),trim,[0,3.74,0],[Math.PI/2,0,0]);
-
-    // A small brass seal identifies the traveller without turning the model into a logo.
-    mesh(root,new THREE.SphereGeometry(.13,16,12),trim,[0,3.42,-.57],[0,0,0],[1,1,.38]);
-    mesh(root,new THREE.TorusGeometry(.19,.025,6,24),trim,[0,3.42,-.6],[0,0,0]);
-
-    root.userData.baseY=root.position.y;
-    return root;
-  }
-
   function makeMirrorPortal() {
-    // The floating ring already in the ruins becomes the mirror's frame.
+    // The large floating ring in the right/back ruins is the mirror's frame.
     const group=new THREE.Group();
     group.position.set(19,16,-86);
     group.rotation.set(.42,.16,.17);
     World.scene.add(group);
     World.mirror=group;
-
-    // This is the body of the person travelling through the ruins.
-    // The mirror's live cube-camera reflection shows this same model, not a painted silhouette.
-    const traveller=makeTraveller();
-    group.add(traveller);
-    World.mirrorTraveller=traveller;
 
     const frameMat=mat(0x6f7168,.38,.72,{emissive:0x252921,emissiveIntensity:.18});
     const mirrorTarget=new THREE.WebGLCubeRenderTarget(256,{
@@ -644,7 +584,7 @@
     World.mirrorCubeTarget=mirrorTarget;
     World.mirrorCubeCamera=mirrorCamera;
 
-    const reflective= new THREE.MeshPhysicalMaterial({
+    const reflective=new THREE.MeshPhysicalMaterial({
       color:0xaab9b3,metalness:1,roughness:.075,envMap:mirrorTarget.texture,
       envMapIntensity:1.45,clearcoat:.85,clearcoatRoughness:.055,side:THREE.DoubleSide
     });
@@ -653,22 +593,17 @@
     mirror.userData.interaction="mirror";
     World.mirrorSurface=mirror;
 
-    // No flat silhouette is layered over the mirror: the live reflection is the traveller model.
-    World.mirrorSilhouette=null;
-
-    const portalMat=new THREE.MeshBasicMaterial({
+    World.mirrorPortalMaterial=new THREE.MeshBasicMaterial({
       map:portalTexture(),transparent:true,opacity:.94,side:THREE.DoubleSide,
       depthWrite:false,blending:THREE.AdditiveBlending
     });
-    World.mirrorPortalMaterial=portalMat;
-
     const portalCore=mesh(group,new THREE.TorusGeometry(7.4,.045,8,112),
       new THREE.MeshBasicMaterial({color:0xb8c7b6,transparent:true,opacity:.72}),
       [0,0,.16]);
     portalCore.visible=false;
     World.portalCore=portalCore;
 
-    // Three contact thresholds hover inside the ring once the mirror is opened.
+    // Contact destinations appear within the mirror only after the surface is clicked.
     const destinations=[
       {key:"github",label:"GITHUB",x:-4.15,color:0xaebdb5},
       {key:"linkedin",label:"LINKEDIN",x:0,color:0xc6ad7e},
@@ -694,14 +629,14 @@
       World.mirrorContactNodes.push(node);
     });
 
-    // A separate floating display carries the About section beside the mirror.
-    const screen=new THREE.Group();screen.position.set(13.35,.15,.5);group.add(screen);
+    // The traveller is the About panel itself — there is no human avatar.
+    const screen=new THREE.Group();
     const screenStone=mat(0x353b38,.82,.16);
     mesh(screen,new THREE.BoxGeometry(5.15,7.45,.34),screenStone,[0,0,0]);
     mesh(screen,new THREE.BoxGeometry(5.35,7.65,.16),frameMat,[0,0,-.1]);
+    // Its readable face turns toward the visitor during the journey, then toward the mirror.
     mesh(screen,new THREE.PlaneGeometry(4.85,7.1),
-      new THREE.MeshBasicMaterial({map:makeAboutScreenTexture(),side:THREE.DoubleSide}),
-      [0,0,.19]);
+      new THREE.MeshBasicMaterial({map:makeAboutScreenTexture(),side:THREE.FrontSide}),[0,0,.19]);
     for(const x of [-2.65,2.65]){
       mesh(screen,new THREE.BoxGeometry(.09,7.9,.22),frameMat,[x,0,.12]);
       mesh(screen,new THREE.SphereGeometry(.11,12,10),mat(0xb79a68,.35,.75),[x,3.86,.12]);
@@ -709,7 +644,22 @@
     }
     mesh(screen,new THREE.BoxGeometry(5.48,.1,.24),frameMat,[0,3.91,.1]);
     mesh(screen,new THREE.BoxGeometry(5.48,.1,.24),frameMat,[0,-3.91,.1]);
+    World.scene.add(screen);
     World.mirrorAboutScreen=screen;
+
+    // The floating About section follows the same landmarks as the camera:
+    // painting -> neighbouring pillar -> arch -> astrolabe -> the near side of the mirror.
+    const mirrorFront=group.localToWorld(new THREE.Vector3(0,-1.2,12));
+    World.aboutScreenPath=[
+      new THREE.Vector3(6.2,9.2,-10.0),
+      new THREE.Vector3(4.8,9.4,-22.5),
+      new THREE.Vector3(9.2,10.1,-31.5),
+      new THREE.Vector3(16.0,11.2,-47.5),
+      new THREE.Vector3(19.0,9.0,-60.5),
+      mirrorFront.clone()
+    ];
+    screen.position.copy(World.aboutScreenPath[0]);
+    if(World.camera)screen.lookAt(World.camera.position);
     World.mirrorPortalOpen=false;
   }
 
@@ -718,8 +668,6 @@
     World.mirrorPortalOpen=open;
     World.mirrorSurface.material=open?World.mirrorPortalMaterial:World.mirrorMaterial;
     World.mirrorSurface.material.needsUpdate=true;
-    if(World.mirrorSilhouette)World.mirrorSilhouette.visible=false;
-    if(World.mirrorTraveller)World.mirrorTraveller.visible=World.mode==="mirror"&&!open;
     if(World.portalCore)World.portalCore.visible=open;
     World.mirrorContactNodes.forEach(node=>{node.visible=open;});
     event("mirror-portal",{open});
@@ -881,6 +829,27 @@
     return {p,target};
   }
 
+  function updateAboutTraveller(time) {
+    const screen=World.mirrorAboutScreen;
+    const path=World.aboutScreenPath;
+    if(!screen || path.length<2)return;
+
+    const scaled=clamp(World.travel,0,1)*(path.length-1);
+    const segment=Math.min(path.length-2,Math.floor(scaled));
+    const t=smooth(0,1,scaled-segment);
+    const position=path[segment].clone().lerp(path[segment+1],t);
+    position.y+=Math.sin(time*.48)*.045;
+    screen.position.copy(position);
+
+    // It faces the visitor while travelling. At the final approach it turns toward the mirror,
+    // so the reflected traveller is visibly an About Me panel rather than a human figure.
+    screen.lookAt(World.camera.position);
+    const towardVisitor=screen.quaternion.clone();
+    screen.lookAt(World.mirror.position);
+    const towardMirror=screen.quaternion.clone();
+    screen.quaternion.copy(towardVisitor).slerp(towardMirror,smooth(.78,1,World.travel));
+  }
+
   function tweenFocus(position,target,duration=1.35) {
     const p=vec(position),t=vec(target);
     World.manualFocus = true;
@@ -923,7 +892,7 @@
   }
 
   function enterAstrolabe() {
-    if(World.mode!=="world" || World.travel<.08)return;
+    if(World.mode!=="world" || World.travel<.68)return;
     World.mode="astrolabe";World.yaw=0;World.pitch=0;
     World.camera.up.set(0,1,0);
     const p=World.astrolabe.getWorldPosition(new THREE.Vector3());
@@ -933,16 +902,15 @@
   }
 
   function enterMirror() {
-    if(World.mode!=="world" || World.travel<.08)return;
+    if(World.mode!=="world" || World.travel<.88)return;
+    World.travel=1;
     World.mode="mirror";World.yaw=0;World.pitch=0;
-    if(World.mirrorTraveller)World.mirrorTraveller.visible=true;
     setMirrorPortal(false);
     World.camera.up.set(0,1,0);
     const centre=World.mirror.getWorldPosition(new THREE.Vector3());
-    const screen=World.mirrorAboutScreen.getWorldPosition(new THREE.Vector3());
-    const target=centre.clone().lerp(screen,.34);
-    const cameraPosition=target.clone().add(new THREE.Vector3(0,2.2,34));
-    tweenFocus(cameraPosition.toArray(),target.toArray(),1.55);
+    // Remain below the arch and approach its face while looking upward.
+    const cameraPosition=centre.clone().add(new THREE.Vector3(0,-8.5,25));
+    tweenFocus(cameraPosition.toArray(),centre.toArray(),1.55);
     event("mode",{mode:"mirror"});
   }
 
@@ -976,10 +944,7 @@
     if(World.mode==="world")return;
     const previous=World.mode;
     World.mode="world";
-    if(previous==="mirror"){
-      setMirrorPortal(false);
-      if(World.mirrorTraveller)World.mirrorTraveller.visible=false;
-    }
+    if(previous==="mirror")setMirrorPortal(false);
     if(previous==="watch")moveTableForWatch(false,1.3);
     if(previous==="watch" && window.gsap){
       // Keep the top-down basis valid while pulling back, then ease toward world-up.
@@ -1091,8 +1056,8 @@
         const labels={
           watch:"OPEN THE POCKET WATCH",
           painting:World.travel<.08?"PRESS ↓ TO APPROACH":"VIEW THE PROJECTS",
-          astrolabe:World.travel<.08?"PRESS ↓ TO APPROACH":"READ THE ASTROLABE",
-          mirror:World.mode==="mirror"?(World.mirrorPortalOpen?"PORTAL OPEN · SELECT A DESTINATION":"CLICK THE MIRROR TO OPEN IT"):(World.travel<.08?"PRESS ↓ TO APPROACH":"APPROACH THE MIRROR"),
+          astrolabe:World.travel<.68?"FOLLOW THE ARCH TO APPROACH":"READ THE ASTROLABE",
+          mirror:World.mode==="mirror"?(World.mirrorPortalOpen?"PORTAL OPEN · SELECT A DESTINATION":"CLICK THE MIRROR TO OPEN IT"):(World.travel<.88?"FOLLOW THE PATH TO THE MIRROR":"APPROACH THE MIRROR"),
           "contact-github":"STEP THROUGH · GITHUB",
           "contact-linkedin":"STEP THROUGH · LINKEDIN",
           "contact-email":"STEP THROUGH · EMAIL",
@@ -1172,20 +1137,7 @@
       if(World.dust)World.dust.rotation.y=Math.sin(time*.035)*.018;
       if(World.projection)World.projection.rotation.y=Math.sin(time*.14)*.025;
       World.astrolabeRings.forEach((ring,i)=>{ring.rotation.y+=(i%2?-.00055:.0007);});
-      if(World.mirrorAboutScreen)World.mirrorAboutScreen.position.y=.15+Math.sin(time*.48)*.045;
-      if(World.mirrorTraveller&&World.mirrorTraveller.visible){
-        World.mirrorTraveller.position.y=World.mirrorTraveller.userData.baseY+Math.sin(time*.72)*.025;
-        World.mirrorTraveller.rotation.z=Math.sin(time*.46)*.006;
-      }
       if(World.portalCore&&World.mirrorPortalOpen)World.portalCore.rotation.z+=.0018;
-    }
-    if(World.mode==="mirror"&&!World.mirrorPortalOpen&&World.mirrorCubeCamera&&time-World.mirrorLastUpdate>.28){
-      const mirrorVisible=World.mirrorSurface.visible;
-      World.mirrorSurface.visible=false;
-      World.mirrorCubeCamera.position.copy(World.mirrorSurface.getWorldPosition(new THREE.Vector3()));
-      World.mirrorCubeCamera.update(World.renderer,World.scene);
-      World.mirrorSurface.visible=mirrorVisible;
-      World.mirrorLastUpdate=time;
     }
     if(World.mode==="world" && !World.manualFocus){
       const pose=poseAt(World.travel);
@@ -1194,6 +1146,17 @@
       target.y-=World.pitch*5;
       World.camera.position.lerp(pose.p,.055);
       World.lookTarget.lerp(target,.055);
+    }
+    updateAboutTraveller(time);
+    // As the About panel reaches the mirror, keep its reflective surface current.
+    if((World.mode==="mirror" || (World.mode==="world"&&World.travel>.76)) &&
+        !World.mirrorPortalOpen&&World.mirrorCubeCamera&&time-World.mirrorLastUpdate>.28){
+      const mirrorVisible=World.mirrorSurface.visible;
+      World.mirrorSurface.visible=false;
+      World.mirrorCubeCamera.position.copy(World.mirrorSurface.getWorldPosition(new THREE.Vector3()));
+      World.mirrorCubeCamera.update(World.renderer,World.scene);
+      World.mirrorSurface.visible=mirrorVisible;
+      World.mirrorLastUpdate=time;
     }
     World.camera.lookAt(World.lookTarget);
     World.renderer.render(World.scene,World.camera);
