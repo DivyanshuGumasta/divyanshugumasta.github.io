@@ -11,8 +11,8 @@
     watch: null, painting: null, returnStone: null,
     astrolabe: null, astrolabeRings: [],
     mirror: null, mirrorSurface: null, mirrorMaterial: null, mirrorPortalMaterial: null,
-    mirrorCubeCamera: null, mirrorCubeTarget: null, portalCore: null,
-    mirrorAboutScreen: null, aboutScreenPath: [], mirrorContactNodes: [], mirrorPortalOpen: false, mirrorLastUpdate: 0,
+    mirrorReflectCamera: null, mirrorRenderTarget: null, mirrorTextureMatrix: null, portalCore: null,
+    mirrorAboutScreen: null, mirrorContactNodes: [], mirrorPortalOpen: false, mirrorLastUpdate: 0,
     tableGroup: null, tableBaseX: 0, watchTableShift: 0,
     timelineDial: null, minuteHand: null,
     projection: null, projectModels: [],
@@ -516,6 +516,9 @@
   function makeAboutScreenTexture() {
     const canvas=document.createElement("canvas");canvas.width=768;canvas.height=1024;
     const c=canvas.getContext("2d");
+    // Pre-flip the artwork: the mirror's physical left/right reversal then makes it readable.
+    c.translate(canvas.width,0);
+    c.scale(-1,1);
     const bg=c.createLinearGradient(0,0,768,1024);
     bg.addColorStop(0,"#192123");bg.addColorStop(.55,"#101719");bg.addColorStop(1,"#090e11");
     c.fillStyle=bg;c.fillRect(0,0,768,1024);
@@ -576,20 +579,53 @@
     World.mirror=group;
 
     const frameMat=mat(0x6f7168,.38,.72,{emissive:0x252921,emissiveIntensity:.18});
-    const mirrorTarget=new THREE.WebGLCubeRenderTarget(256,{
-      generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,type:THREE.HalfFloatType
-    });
-    const mirrorCamera=new THREE.CubeCamera(.1,240,mirrorTarget);
-    World.scene.add(mirrorCamera);
-    World.mirrorCubeTarget=mirrorTarget;
-    World.mirrorCubeCamera=mirrorCamera;
 
-    const reflective=new THREE.MeshPhysicalMaterial({
-      color:0xaab9b3,metalness:1,roughness:.075,envMap:mirrorTarget.texture,
-      envMapIntensity:1.45,clearcoat:.85,clearcoatRoughness:.055,side:THREE.DoubleSide
+    // A planar reflection preserves geometry and text perspective; a cube map does not.
+    const resolution=window.innerWidth<700?768:1280;
+    const target=new THREE.WebGLRenderTarget(resolution,resolution,{
+      minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,
+      format:THREE.RGBAFormat,depthBuffer:true,stencilBuffer:false
     });
-    World.mirrorMaterial=reflective;
-    const mirror=mesh(group,new THREE.CircleGeometry(10.35,112),reflective,[0,0,.055]);
+    target.texture.generateMipmaps=false;
+    World.mirrorRenderTarget=target;
+
+    const reflectCamera=new THREE.PerspectiveCamera(47,1,.1,280);
+    World.mirrorReflectCamera=reflectCamera;
+    const textureMatrix=new THREE.Matrix4();
+    World.mirrorTextureMatrix=textureMatrix;
+
+    const mirrorMaterial=new THREE.ShaderMaterial({
+      uniforms:{
+        tDiffuse:{value:target.texture},
+        textureMatrix:{value:textureMatrix},
+        tint:{value:new THREE.Color(0x9ca9a2)}
+      },
+      vertexShader:`
+        uniform mat4 textureMatrix;
+        varying vec4 vMirrorUv;
+        void main() {
+          vMirrorUv = textureMatrix * vec4(position, 1.0);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader:`
+        uniform sampler2D tDiffuse;
+        uniform vec3 tint;
+        varying vec4 vMirrorUv;
+        void main() {
+          vec4 reflected = texture2DProj(tDiffuse, vMirrorUv);
+          vec3 colour = mix(reflected.rgb, tint, 0.055);
+          gl_FragColor = vec4(colour, 1.0);
+        }
+      `,
+      side:THREE.DoubleSide,
+      depthWrite:true,
+      depthTest:true,
+      toneMapped:false
+    });
+    World.mirrorMaterial=mirrorMaterial;
+
+    const mirror=mesh(group,new THREE.CircleGeometry(10.35,128),mirrorMaterial,[0,0,.055]);
     mirror.userData.interaction="mirror";
     World.mirrorSurface=mirror;
 
@@ -603,7 +639,7 @@
     portalCore.visible=false;
     World.portalCore=portalCore;
 
-    // Contact destinations appear within the mirror only after the surface is clicked.
+    // Contact destinations appear inside the mirror only after the surface is clicked.
     const destinations=[
       {key:"github",label:"GITHUB",x:-4.15,color:0xaebdb5},
       {key:"linkedin",label:"LINKEDIN",x:0,color:0xc6ad7e},
@@ -629,37 +665,24 @@
       World.mirrorContactNodes.push(node);
     });
 
-    // The traveller is the About panel itself — there is no human avatar.
+    // The About display is the first-person traveller: it stays behind the camera,
+    // invisible to the visitor directly, and can only be seen in the mirror.
     const screen=new THREE.Group();
     const screenStone=mat(0x353b38,.82,.16);
-    mesh(screen,new THREE.BoxGeometry(5.15,7.45,.34),screenStone,[0,0,0]);
-    mesh(screen,new THREE.BoxGeometry(5.35,7.65,.16),frameMat,[0,0,-.1]);
-    // Its readable face turns toward the visitor during the journey, then toward the mirror.
-    mesh(screen,new THREE.PlaneGeometry(4.85,7.1),
+    mesh(screen,new THREE.BoxGeometry(5.35,7.65,.34),screenStone,[0,0,0]);
+    mesh(screen,new THREE.BoxGeometry(5.55,7.85,.16),frameMat,[0,0,-.1]);
+    mesh(screen,new THREE.PlaneGeometry(5.05,7.35),
       new THREE.MeshBasicMaterial({map:makeAboutScreenTexture(),side:THREE.FrontSide}),[0,0,.19]);
-    for(const x of [-2.65,2.65]){
-      mesh(screen,new THREE.BoxGeometry(.09,7.9,.22),frameMat,[x,0,.12]);
-      mesh(screen,new THREE.SphereGeometry(.11,12,10),mat(0xb79a68,.35,.75),[x,3.86,.12]);
-      mesh(screen,new THREE.SphereGeometry(.11,12,10),mat(0xb79a68,.35,.75),[x,-3.86,.12]);
+    for(const x of [-2.75,2.75]){
+      mesh(screen,new THREE.BoxGeometry(.09,8.05,.22),frameMat,[x,0,.12]);
+      mesh(screen,new THREE.SphereGeometry(.11,12,10),mat(0xb79a68,.35,.75),[x,3.95,.12]);
+      mesh(screen,new THREE.SphereGeometry(.11,12,10),mat(0xb79a68,.35,.75),[x,-3.95,.12]);
     }
-    mesh(screen,new THREE.BoxGeometry(5.48,.1,.24),frameMat,[0,3.91,.1]);
-    mesh(screen,new THREE.BoxGeometry(5.48,.1,.24),frameMat,[0,-3.91,.1]);
+    mesh(screen,new THREE.BoxGeometry(5.7,.1,.24),frameMat,[0,4.02,.1]);
+    mesh(screen,new THREE.BoxGeometry(5.7,.1,.24),frameMat,[0,-4.02,.1]);
+    screen.scale.setScalar(1.28);
     World.scene.add(screen);
     World.mirrorAboutScreen=screen;
-
-    // The floating About section follows the same landmarks as the camera:
-    // painting -> neighbouring pillar -> arch -> astrolabe -> the near side of the mirror.
-    const mirrorFront=group.localToWorld(new THREE.Vector3(0,-1.2,12));
-    World.aboutScreenPath=[
-      new THREE.Vector3(6.2,9.2,-10.0),
-      new THREE.Vector3(4.8,9.4,-22.5),
-      new THREE.Vector3(9.2,10.1,-31.5),
-      new THREE.Vector3(16.0,11.2,-47.5),
-      new THREE.Vector3(19.0,9.0,-60.5),
-      mirrorFront.clone()
-    ];
-    screen.position.copy(World.aboutScreenPath[0]);
-    if(World.camera)screen.lookAt(World.camera.position);
     World.mirrorPortalOpen=false;
   }
 
@@ -831,23 +854,21 @@
 
   function updateAboutTraveller(time) {
     const screen=World.mirrorAboutScreen;
-    const path=World.aboutScreenPath;
-    if(!screen || path.length<2)return;
+    if(!screen || !World.camera)return;
 
-    const scaled=clamp(World.travel,0,1)*(path.length-1);
-    const segment=Math.min(path.length-2,Math.floor(scaled));
-    const t=smooth(0,1,scaled-segment);
-    const position=path[segment].clone().lerp(path[segment+1],t);
-    position.y+=Math.sin(time*.48)*.045;
-    screen.position.copy(position);
+    // The About display is the traveller's unseen first-person "body".
+    // It remains behind the camera, never in front as a separate character.
+    const forward=World.camera.getWorldDirection(new THREE.Vector3());
+    const horizontalForward=new THREE.Vector3(forward.x,0,forward.z).normalize();
+    if(horizontalForward.lengthSq()<.0001)horizontalForward.set(0,0,-1);
 
-    // It faces the visitor while travelling. At the final approach it turns toward the mirror,
-    // so the reflected traveller is visibly an About Me panel rather than a human figure.
-    screen.lookAt(World.camera.position);
-    const towardVisitor=screen.quaternion.clone();
-    screen.lookAt(World.mirror.position);
-    const towardMirror=screen.quaternion.clone();
-    screen.quaternion.copy(towardVisitor).slerp(towardMirror,smooth(.78,1,World.travel));
+    screen.position.copy(World.camera.position)
+      .addScaledVector(horizontalForward,-9.5);
+    screen.position.y-=.45+Math.sin(time*.42)*.035;
+
+    // Its printed face points toward the mirror/forward direction.
+    // The texture itself is pre-flipped, so the planar reflection reads normally.
+    screen.lookAt(screen.position.clone().add(horizontalForward));
   }
 
   function tweenFocus(position,target,duration=1.35) {
@@ -1122,6 +1143,90 @@
     World.renderer.setSize(window.innerWidth,window.innerHeight);
   }
 
+  function updatePlanarMirror() {
+    if(!World.mirrorSurface||!World.mirrorReflectCamera||!World.mirrorRenderTarget||
+       !World.camera||!World.renderer||World.mirrorPortalOpen)return;
+
+    const renderer=World.renderer;
+    const mirror=World.mirrorSurface;
+    const camera=World.camera;
+    mirror.updateMatrixWorld(true);
+    camera.updateMatrixWorld(true);
+
+    const mirrorPosition=new THREE.Vector3().setFromMatrixPosition(mirror.matrixWorld);
+    const cameraPosition=new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld);
+    const mirrorRotation=new THREE.Matrix4().extractRotation(mirror.matrixWorld);
+    const mirrorNormal=new THREE.Vector3(0,0,1).applyMatrix4(mirrorRotation).normalize();
+
+    // Only render the reflective face when the visitor is on its front side.
+    const viewToMirror=mirrorPosition.clone().sub(cameraPosition);
+    if(viewToMirror.dot(mirrorNormal)>0)return;
+
+    const reflectedPosition=cameraPosition.clone().sub(mirrorPosition)
+      .reflect(mirrorNormal).add(mirrorPosition);
+    const reflectedDirection=camera.getWorldDirection(new THREE.Vector3()).reflect(mirrorNormal);
+    const reflectedTarget=reflectedPosition.clone().add(reflectedDirection);
+    const reflectedUp=camera.up.clone().reflect(mirrorNormal);
+
+    const virtualCamera=World.mirrorReflectCamera;
+    virtualCamera.position.copy(reflectedPosition);
+    virtualCamera.up.copy(reflectedUp);
+    virtualCamera.fov=camera.fov;
+    virtualCamera.aspect=camera.aspect;
+    virtualCamera.near=camera.near;
+    virtualCamera.far=camera.far;
+    virtualCamera.lookAt(reflectedTarget);
+    virtualCamera.updateProjectionMatrix();
+    virtualCamera.updateMatrixWorld(true);
+
+    // Oblique near-plane clipping prevents geometry behind the mirror leaking into it.
+    const clip=new THREE.Plane().setFromNormalAndCoplanarPoint(mirrorNormal,mirrorPosition);
+    clip.applyMatrix4(virtualCamera.matrixWorldInverse);
+    const clipVector=new THREE.Vector4(clip.normal.x,clip.normal.y,clip.normal.z,clip.constant);
+    const projection=virtualCamera.projectionMatrix;
+    const pe=projection.elements;
+    const q=new THREE.Vector4(
+      (Math.sign(clipVector.x)+pe[8])/pe[0],
+      (Math.sign(clipVector.y)+pe[9])/pe[5],
+      -1,
+      (1+pe[10])/pe[14]
+    );
+    const denominator=clipVector.dot(q);
+    if(Math.abs(denominator)>.000001){
+      clipVector.multiplyScalar(2/denominator);
+      pe[2]=clipVector.x;
+      pe[6]=clipVector.y;
+      pe[10]=clipVector.z+1-.002;
+      pe[14]=clipVector.w;
+    }
+
+    // Projective texture coordinates map the reflected camera image onto the mirror plane.
+    const bias=new THREE.Matrix4().set(
+      .5,0,0,.5,
+      0,.5,0,.5,
+      0,0,.5,.5,
+      0,0,0,1
+    );
+    World.mirrorTextureMatrix.copy(bias)
+      .multiply(virtualCamera.projectionMatrix)
+      .multiply(virtualCamera.matrixWorldInverse)
+      .multiply(mirror.matrixWorld);
+
+    const previousTarget=renderer.getRenderTarget();
+    const previousXr=renderer.xr.enabled;
+    mirror.visible=false;
+    renderer.xr.enabled=false;
+    try{
+      renderer.setRenderTarget(World.mirrorRenderTarget);
+      renderer.clear();
+      renderer.render(World.scene,virtualCamera);
+    }finally{
+      renderer.setRenderTarget(previousTarget);
+      renderer.xr.enabled=previousXr;
+      mirror.visible=true;
+    }
+  }
+
   function animate() {
     requestAnimationFrame(animate);
     if(!World.ready)return;
@@ -1148,17 +1253,13 @@
       World.lookTarget.lerp(target,.055);
     }
     updateAboutTraveller(time);
-    // As the About panel reaches the mirror, keep its reflective surface current.
+    World.camera.lookAt(World.lookTarget);
+    // Render a sharp planar reflection as the visitor reaches the mirror.
     if((World.mode==="mirror" || (World.mode==="world"&&World.travel>.76)) &&
-        !World.mirrorPortalOpen&&World.mirrorCubeCamera&&time-World.mirrorLastUpdate>.28){
-      const mirrorVisible=World.mirrorSurface.visible;
-      World.mirrorSurface.visible=false;
-      World.mirrorCubeCamera.position.copy(World.mirrorSurface.getWorldPosition(new THREE.Vector3()));
-      World.mirrorCubeCamera.update(World.renderer,World.scene);
-      World.mirrorSurface.visible=mirrorVisible;
+       time-World.mirrorLastUpdate>.055){
+      updatePlanarMirror();
       World.mirrorLastUpdate=time;
     }
-    World.camera.lookAt(World.lookTarget);
     World.renderer.render(World.scene,World.camera);
   }
 
