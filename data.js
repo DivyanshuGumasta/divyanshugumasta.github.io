@@ -7,8 +7,7 @@ window.ARCHIVE_DATA = {
     linkedin: "https://www.linkedin.com/in/divyanshu-gumasta-aba512332/",
     about: [
       "Computer Science & Technology student at Shri Shankaracharya Professional University, exploring software development and applied AI / ML.",
-      "I learn by building practical tools: offline-first applications, forecasting systems, and computer-vision prototypes.",
-      "I enjoy understanding how systems work, then turning that understanding into software people can actually use."
+      "I learn by building practical tools: offline-first applications, forecasting systems, and computer-vision prototypes."
     ]
   },
   timeline: [
