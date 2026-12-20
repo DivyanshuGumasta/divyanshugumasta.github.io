@@ -13,6 +13,7 @@
     mirror: null, mirrorSurface: null, mirrorMaterial: null, mirrorPortalMaterial: null,
     mirrorSilhouette: null, mirrorCubeCamera: null, mirrorCubeTarget: null, portalCore: null,
     mirrorAboutScreen: null, mirrorContactNodes: [], mirrorPortalOpen: false, mirrorLastUpdate: 0,
+    mirrorTraveller: null,
     tableGroup: null, tableBaseX: 0, watchTableShift: 0,
     timelineDial: null, minuteHand: null,
     projection: null, projectModels: [],
@@ -411,9 +412,11 @@
   }
 
   function makeAstrolabeTable() {
-    // A compact instrument table at the front-left of the painting pillar.
+    // The instrument table rests on the floating stone span to the right/back of the painting pillar.
+    // This is the platform highlighted in the layout reference.
     const group=new THREE.Group();
-    group.position.set(-8.15,0,-19.4);
+    group.position.set(19,4.34,-58);
+    group.rotation.y=.27;
     World.scene.add(group);
     World.astrolabe=group;
 
@@ -505,31 +508,6 @@
     return texture;
   }
 
-  function makeObserverReflectionTexture() {
-    const canvas=document.createElement("canvas");canvas.width=512;canvas.height=1024;
-    const c=canvas.getContext("2d");
-    const haze=c.createRadialGradient(256,510,35,256,510,475);
-    haze.addColorStop(0,"rgba(19,28,31,.62)");
-    haze.addColorStop(.62,"rgba(20,28,31,.22)");
-    haze.addColorStop(1,"rgba(20,28,31,0)");
-    c.fillStyle=haze;c.fillRect(0,0,512,1024);
-
-    // A deliberately faceless, anonymous outline stands in for the visitor.
-    // The world has no playable body, so this is a stylised reflection rather than a portrait.
-    c.fillStyle="rgba(12,19,22,.62)";
-    c.beginPath();c.ellipse(256,270,78,104,0,0,Math.PI*2);c.fill();
-    c.beginPath();
-    c.moveTo(205,370);c.quadraticCurveTo(125,390,90,488);
-    c.lineTo(42,850);c.quadraticCurveTo(256,936,470,850);
-    c.lineTo(422,488);c.quadraticCurveTo(387,390,307,370);
-    c.quadraticCurveTo(256,408,205,370);c.closePath();c.fill();
-    c.strokeStyle="rgba(181,197,183,.15)";c.lineWidth=5;
-    c.beginPath();c.ellipse(256,270,82,108,0,0,Math.PI*2);c.stroke();
-    c.beginPath();c.moveTo(145,450);c.quadraticCurveTo(256,515,367,450);c.stroke();
-    const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
-    return texture;
-  }
-
   function makeAboutScreenTexture() {
     const canvas=document.createElement("canvas");canvas.width=768;canvas.height=1024;
     const c=canvas.getContext("2d");
@@ -584,6 +562,65 @@
     return texture;
   }
 
+  function makeTraveller() {
+    const root=new THREE.Group();
+    // The traveller stands on the near side of the mirror, facing into it.
+    // From the archive camera we see the back of the cloak; the mirror captures the front.
+    root.position.set(0,-8.2,8.5);
+    root.visible=false;
+
+    const robe=mat(0x202629,.96,.015);
+    const cloak=mat(0x151b1e,.98,.01);
+    const hood=mat(0x111719,.92,.025);
+    const trim=mat(0x8e7959,.48,.52);
+    const dark=mat(0x080d10,.98,0);
+    const glove=mat(0x252a2a,.93,.015);
+
+    const profile=[
+      new THREE.Vector2(.92,.06),new THREE.Vector2(1.02,.22),
+      new THREE.Vector2(.86,.72),new THREE.Vector2(.68,1.62),
+      new THREE.Vector2(.58,2.38),new THREE.Vector2(.72,3.22),
+      new THREE.Vector2(.56,3.62),new THREE.Vector2(.34,3.82)
+    ];
+    mesh(root,new THREE.LatheGeometry(profile,18),robe,[0,0,0]);
+
+    // A heavier rear mantle gives the silhouette a recognisable travelling-cloak shape.
+    mesh(root,new THREE.ConeGeometry(1.08,3.72,12,1),cloak,[0,1.88,.34],
+      [0,0,0],[1,.98,.82]);
+    for(let i=-2;i<=2;i++){
+      const x=i*.29;
+      mesh(root,new THREE.CylinderGeometry(.018,.055,2.75,5),mat(0x303638,.98,.01),
+        [x,1.72,.83+Math.abs(i)*.025],[0,0,i*.018]);
+    }
+
+    // Shoulder mantle and arms.
+    mesh(root,new THREE.SphereGeometry(.72,20,14),robe,[0,3.48,0],[0,0,0],[1,.48,.78]);
+    for(const side of [-1,1]){
+      mesh(root,new THREE.CylinderGeometry(.2,.27,1.68,10),cloak,
+        [side*.7,2.72,.02],[0,0,-side*.24]);
+      mesh(root,new THREE.SphereGeometry(.22,12,10),glove,
+        [side*.94,1.82,-.02],[0,0,0],[.9,1.1,.9]);
+      mesh(root,new THREE.CylinderGeometry(.17,.2,.62,8),robe,
+        [side*.34,.24,-.02],[0,0,-side*.04]);
+      mesh(root,new THREE.BoxGeometry(.36,.18,.66),dark,
+        [side*.34,.1,-.13]);
+    }
+
+    // Hooded head: the face is intentionally obscured, but the figure has a clear human form.
+    mesh(root,new THREE.SphereGeometry(.5,24,18),hood,[0,4.34,0],[0,0,0],[.92,1.13,.92]);
+    mesh(root,new THREE.SphereGeometry(.335,18,14),dark,[0,4.28,-.405],
+      [0,0,0],[.94,1.05,.3]);
+    mesh(root,new THREE.TorusGeometry(.48,.075,8,32),trim,[0,4.02,0],[Math.PI/2,0,0]);
+    mesh(root,new THREE.TorusGeometry(.63,.075,8,36),trim,[0,3.74,0],[Math.PI/2,0,0]);
+
+    // A small brass seal identifies the traveller without turning the model into a logo.
+    mesh(root,new THREE.SphereGeometry(.13,16,12),trim,[0,3.42,-.57],[0,0,0],[1,1,.38]);
+    mesh(root,new THREE.TorusGeometry(.19,.025,6,24),trim,[0,3.42,-.6],[0,0,0]);
+
+    root.userData.baseY=root.position.y;
+    return root;
+  }
+
   function makeMirrorPortal() {
     // The floating ring already in the ruins becomes the mirror's frame.
     const group=new THREE.Group();
@@ -591,6 +628,12 @@
     group.rotation.set(.42,.16,.17);
     World.scene.add(group);
     World.mirror=group;
+
+    // This is the body of the person travelling through the ruins.
+    // The mirror's live cube-camera reflection shows this same model, not a painted silhouette.
+    const traveller=makeTraveller();
+    group.add(traveller);
+    World.mirrorTraveller=traveller;
 
     const frameMat=mat(0x6f7168,.38,.72,{emissive:0x252921,emissiveIntensity:.18});
     const mirrorTarget=new THREE.WebGLCubeRenderTarget(256,{
@@ -610,11 +653,8 @@
     mirror.userData.interaction="mirror";
     World.mirrorSurface=mirror;
 
-    const silhouetteTexture=makeObserverReflectionTexture();
-    const silhouette=mesh(group,new THREE.PlaneGeometry(4.3,8.1),
-      new THREE.MeshBasicMaterial({map:silhouetteTexture,transparent:true,opacity:.72,
-        depthWrite:false,side:THREE.DoubleSide}),[0,-.55,.12]);
-    World.mirrorSilhouette=silhouette;
+    // No flat silhouette is layered over the mirror: the live reflection is the traveller model.
+    World.mirrorSilhouette=null;
 
     const portalMat=new THREE.MeshBasicMaterial({
       map:portalTexture(),transparent:true,opacity:.94,side:THREE.DoubleSide,
@@ -678,7 +718,8 @@
     World.mirrorPortalOpen=open;
     World.mirrorSurface.material=open?World.mirrorPortalMaterial:World.mirrorMaterial;
     World.mirrorSurface.material.needsUpdate=true;
-    if(World.mirrorSilhouette)World.mirrorSilhouette.visible=!open;
+    if(World.mirrorSilhouette)World.mirrorSilhouette.visible=false;
+    if(World.mirrorTraveller)World.mirrorTraveller.visible=World.mode==="mirror"&&!open;
     if(World.portalCore)World.portalCore.visible=open;
     World.mirrorContactNodes.forEach(node=>{node.visible=open;});
     event("mirror-portal",{open});
@@ -894,6 +935,7 @@
   function enterMirror() {
     if(World.mode!=="world" || World.travel<.08)return;
     World.mode="mirror";World.yaw=0;World.pitch=0;
+    if(World.mirrorTraveller)World.mirrorTraveller.visible=true;
     setMirrorPortal(false);
     World.camera.up.set(0,1,0);
     const centre=World.mirror.getWorldPosition(new THREE.Vector3());
@@ -934,7 +976,10 @@
     if(World.mode==="world")return;
     const previous=World.mode;
     World.mode="world";
-    if(previous==="mirror")setMirrorPortal(false);
+    if(previous==="mirror"){
+      setMirrorPortal(false);
+      if(World.mirrorTraveller)World.mirrorTraveller.visible=false;
+    }
     if(previous==="watch")moveTableForWatch(false,1.3);
     if(previous==="watch" && window.gsap){
       // Keep the top-down basis valid while pulling back, then ease toward world-up.
@@ -1128,17 +1173,18 @@
       if(World.projection)World.projection.rotation.y=Math.sin(time*.14)*.025;
       World.astrolabeRings.forEach((ring,i)=>{ring.rotation.y+=(i%2?-.00055:.0007);});
       if(World.mirrorAboutScreen)World.mirrorAboutScreen.position.y=.15+Math.sin(time*.48)*.045;
+      if(World.mirrorTraveller&&World.mirrorTraveller.visible){
+        World.mirrorTraveller.position.y=World.mirrorTraveller.userData.baseY+Math.sin(time*.72)*.025;
+        World.mirrorTraveller.rotation.z=Math.sin(time*.46)*.006;
+      }
       if(World.portalCore&&World.mirrorPortalOpen)World.portalCore.rotation.z+=.0018;
     }
     if(World.mode==="mirror"&&!World.mirrorPortalOpen&&World.mirrorCubeCamera&&time-World.mirrorLastUpdate>.28){
       const mirrorVisible=World.mirrorSurface.visible;
-      const silhouetteVisible=World.mirrorSilhouette.visible;
       World.mirrorSurface.visible=false;
-      World.mirrorSilhouette.visible=false;
       World.mirrorCubeCamera.position.copy(World.mirrorSurface.getWorldPosition(new THREE.Vector3()));
       World.mirrorCubeCamera.update(World.renderer,World.scene);
       World.mirrorSurface.visible=mirrorVisible;
-      World.mirrorSilhouette.visible=silhouetteVisible;
       World.mirrorLastUpdate=time;
     }
     if(World.mode==="world" && !World.manualFocus){
