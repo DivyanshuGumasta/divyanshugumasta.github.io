@@ -6,7 +6,7 @@
     scene: null, camera: null, renderer: null, clock: null,
     ready: false, mode: "world", travel: 0,
     lookTarget: null, focusPosition: null,
-    pointer: new THREE.Vector2(0, 0), raycaster: null, manualFocus: false,
+    pointer: null, raycaster: null, manualFocus: false,
     hovered: null, drag: null, yaw: 0, pitch: 0,
     watch: null, book: null, returnStone: null,
     timelineDial: null, minuteHand: null,
@@ -757,6 +757,7 @@
       renderer.setClearColor(0x080a0d,1);
       host.appendChild(renderer.domElement);World.renderer=renderer;
 
+      World.pointer=new THREE.Vector2();
       World.raycaster=new THREE.Raycaster();
       const scene=new THREE.Scene();World.scene=scene;
       const camera=new THREE.PerspectiveCamera(47,window.innerWidth/window.innerHeight,.1,280);
