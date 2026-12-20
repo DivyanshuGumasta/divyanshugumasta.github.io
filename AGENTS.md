@@ -12,10 +12,11 @@ This is a game-like interactive 3D world that happens to be a portfolio. Do not 
 - A weathered stone table in the foreground.
 - A recognisable antique pocket watch and a physical return artefact on the table.
 - A separate pillar deeper in the world carries a framed painting and a small information plaque beneath it.
-- A hooded traveller represents the visitor moving through the ruins. At the distant mirror, the traveller is a real 3D figure in front of the reflective surface; the mirror's live reflection must show that same model. Do not replace this with a flat silhouette painted onto the mirror.
-- The floating About display beside the mirror is the traveller's character/about dossier. Keep it beside the mirror, not as a card overlay.
+- There is no human avatar. The traveller is the floating About Me display itself: a framed, readable information panel that moves through the world along the same staged journey as the camera.
+- The floating About display is the traveller. It moves from the painting area, past the neighbouring pillar, through the arch and by the astrolabe, then stops on the near side of the mirror facing its surface. At the final viewpoint, the mirror reveals that the traveller is only this floating About Me section.
 - The large floating ring in the right/back ruins is the mirror frame. Clicking the reflective surface transforms it into the contact portal.
 - The astrolabe table belongs on the floating stone platform to the right/back of the painting pillar (the platform highlighted in the user's green-marked reference), not beside the pillar at the front-left.
+- The camera's drift route is deliberately staged: painting → neighbouring pillar beside the painting → through the distant arch → astrolabe platform → just below the mirror looking up at it.
 - Lighting and composition matter more than filling the scene with objects.
 
 ## Interaction model
