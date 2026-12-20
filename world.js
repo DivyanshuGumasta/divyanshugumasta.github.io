@@ -803,7 +803,7 @@
       window.addEventListener("keydown",e=>{
         if(e.key==="Escape" && World.mode!=="world")leaveInspection();
         else if(World.mode==="world" && (e.key==="ArrowDown"||e.key==="PageDown")){e.preventDefault();setTravel(World.travel<.08?.25:World.travel+.16);}
-        else if(World.mode==="world" && (e.key==="ArrowUp"||e.key==="PageUp")){e.preventDefault();setTravel(World.travel-.16);}
+        else if(World.mode==="world" && (e.key==="ArrowUp"||e.key==="PageUp")){e.preventDefault();setTravel(World.travel<=.25?0:World.travel-.16);}
       });
       const sigil=document.getElementById("home-sigil");
       if(sigil)sigil.addEventListener("click",e=>{e.preventDefault();World.travel=0;World.yaw=0;World.pitch=0;leaveInspection();});
