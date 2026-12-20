@@ -16,8 +16,9 @@ Open http://localhost:8080 in a modern browser with WebGL enabled.
 
 - **Drag** to look around the world.
 - **Mouse wheel / touch swipe** to drift through the environment.
+- **Down Arrow / Page Down** to approach the project pillar; **Up Arrow / Page Up** to drift back.
 - **Click the pocket watch** to inspect the timeline. Scroll to rotate the dial beneath its fixed minute hand.
-- **Click the field book** to open it. The miniature holographic scene changes with each project; scroll, use the arrows, or select a page marker to move between projects.
+- **Click the painting** mounted on the distant pillar to inspect the project archive. Its miniature relief changes with each project; scroll, use the arrows, or select a marker to move between projects. Project information appears in a bottom panel, with a physical plaque beneath the painting.
 - **Escape / Return** to leave an artefact and return to the world.
 - The page does not use document scrolling to move through conventional content sections.
 
@@ -37,6 +38,6 @@ Three.js and GSAP are loaded from CDN. Geometry, fog layers, particles, and the 
 
 - A vast, restrained cosmos behind ancient monumental ruins, partially concealed by layered grey fog.
 - A substantial, weathered stone table in the foreground.
-- A pocket watch and a closed field book are physical objects, not HTML illustrations.
-- The watch is a timeline instrument; the book reveals project-specific miniature worlds.
+- A pocket watch and a closed painting are physical objects, not HTML illustrations.
+- The watch is a timeline instrument; the pillar painting reveals project-specific miniature reliefs.
 - The environment is the interface. Portfolio information appears when its corresponding artefact is inspected.
