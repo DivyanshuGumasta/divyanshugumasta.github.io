@@ -9,6 +9,7 @@
     pointer: null, raycaster: null, manualFocus: false,
     hovered: null, drag: null, yaw: 0, pitch: 0, projectWheelAccum: 0,
     watch: null, painting: null, returnStone: null,
+    tableGroup: null, tableBaseX: 0, watchHomeX: 0, watchTableShift: 0,
     timelineDial: null, minuteHand: null,
     projection: null, projectModels: [],
     fogPlanes: [], floaters: [], dust: null,
@@ -262,6 +263,7 @@
 
   function makeStoneTable() {
     const group=new THREE.Group();group.position.set(0,0,7.2);World.scene.add(group);
+    World.tableGroup=group;World.tableBaseX=group.position.x;
     const texture=stoneTexture();
     const stone=new THREE.MeshStandardMaterial({map:texture,color:0xaaa69b,roughness:.98,metalness:.01});
     const dark=mat(0x292b2b,.98,.015);
@@ -303,7 +305,7 @@
     const brass=mat(0xa58b5f,.36,.72);
     const watch=makeWatch(group,[-1.85,topY+.09,-.05],brass,dark);
     const back=makeReturnStone(group,[4.75,topY+.1,1.45],stone,brass);
-    World.watch=watch;World.returnStone=back;
+    World.watch=watch;World.watchHomeX=watch.position.x;World.returnStone=back;
     World.tableTopY=topY;World.tablePosition=group.position.clone();
   }
 
@@ -572,12 +574,32 @@
     }
   }
 
+  function moveTableForWatch(shifted,duration=1.35) {
+    if(!World.tableGroup||!World.watch)return;
+    const offset=shifted?World.watchTableShift:0;
+    const tableX=World.tableBaseX+offset;
+    const watchX=World.watchHomeX-offset;
+    if(window.gsap){
+      window.gsap.killTweensOf(World.tableGroup.position);
+      window.gsap.killTweensOf(World.watch.position);
+      window.gsap.to(World.tableGroup.position,{x:tableX,duration,ease:"power3.inOut"});
+      // Counter-move the watch locally so its world/screen position does not change.
+      window.gsap.to(World.watch.position,{x:watchX,duration,ease:"power3.inOut"});
+    }else{
+      World.tableGroup.position.x=tableX;
+      World.watch.position.x=watchX;
+    }
+  }
+
   function enterWatch() {
     if(World.mode!=="world")return;
     World.mode="watch";World.yaw=0;World.pitch=0;
     const p=World.watch.getWorldPosition(new THREE.Vector3());
-    // Look straight down, with the watch framed left of the existing timeline panel.
+    // Centre the tabletop in this view without moving the watch on screen.
     const targetX=p.x+3.5;
+    const tableCenter=World.tableGroup.getWorldPosition(new THREE.Vector3());
+    World.watchTableShift=targetX-tableCenter.x;
+    moveTableForWatch(true,1.45);
     World.camera.up.set(0,0,-1);
     tweenFocus([targetX,p.y+9.4,p.z],[targetX,p.y,p.z],1.45);
     event("mode",{mode:"watch"});
@@ -598,6 +620,7 @@
     if(World.mode==="world")return;
     const previous=World.mode;
     World.mode="world";
+    if(previous==="watch")moveTableForWatch(false,1.3);
     if(previous==="watch" && window.gsap){
       // Keep the top-down basis valid while pulling back, then ease toward world-up.
       window.gsap.killTweensOf(World.camera.up);
