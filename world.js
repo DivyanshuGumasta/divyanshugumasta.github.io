@@ -16,7 +16,7 @@
     reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     cameraPath: [
       { position: [0, 10.5, 19], target: [0, 3.2, -1] },
-      { position: [-2.5, 8.8, 7], target: [-2, 5.8, -28] },
+      { position: [-1.8, 8.5, -7.5], target: [-1.8, 5.9, -23.5] },
       { position: [1.8, 9.2, -12], target: [0, 7.0, -46] },
       { position: [-1.5, 12.0, -37], target: [0, 8.5, -69] },
       { position: [0, 16.0, -63], target: [0, 10.0, -99] }
@@ -802,7 +802,7 @@
       window.addEventListener("wheel",onWheel,{passive:false});
       window.addEventListener("keydown",e=>{
         if(e.key==="Escape" && World.mode!=="world")leaveInspection();
-        else if(World.mode==="world" && (e.key==="ArrowDown"||e.key==="PageDown")){e.preventDefault();setTravel(World.travel+.16);}
+        else if(World.mode==="world" && (e.key==="ArrowDown"||e.key==="PageDown")){e.preventDefault();setTravel(World.travel<.08?.25:World.travel+.16);}
         else if(World.mode==="world" && (e.key==="ArrowUp"||e.key==="PageUp")){e.preventDefault();setTravel(World.travel-.16);}
       });
       const sigil=document.getElementById("home-sigil");
