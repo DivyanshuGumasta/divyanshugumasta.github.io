@@ -102,16 +102,6 @@ button:focus-visible, a:focus-visible { outline:1px solid var(--brass-light); ou
 .skill-group:last-child { padding-bottom:0; border-bottom:0; }
 .skill-group span { display:block; margin-bottom:7px; color:rgba(216,189,139,.72); font:7px var(--mono); letter-spacing:.14em; }
 .skill-group p { margin:0; color:var(--muted); font-size:10px; line-height:1.8; }
-.portal-panel { width:min(420px,36vw); }
-.portal-about { margin:0 0 19px; color:var(--muted); font-size:10px; line-height:1.85; }
-.portal-links { display:grid; gap:8px; margin-top:17px; }
-.portal-link { display:flex; align-items:center; gap:12px; padding:11px 12px; border:1px solid rgba(216,189,139,.17); background:rgba(255,255,255,.025); transition:border-color .2s ease,background .2s ease,transform .2s ease; }
-.portal-link:hover { border-color:rgba(216,189,139,.55); background:rgba(216,189,139,.07); transform:translateX(3px); }
-.portal-mark { display:grid; place-items:center; flex:0 0 32px; width:32px; height:32px; border:1px solid rgba(216,189,139,.38); color:var(--brass-light); font:11px var(--serif); }
-.portal-copy { display:flex; min-width:0; flex:1; flex-direction:column; gap:4px; }
-.portal-copy strong { color:var(--ink); font:12px var(--serif); font-weight:500; }
-.portal-copy small { overflow:hidden; color:var(--muted); font:7px var(--mono); letter-spacing:.04em; text-overflow:ellipsis; white-space:nowrap; }
-.portal-arrow { color:var(--brass-light); font:13px var(--mono); }
 .return-notice { position:absolute; z-index:12; left:50%; top:12%; color:rgba(225,221,211,.5); font:7px var(--mono); letter-spacing:.19em; opacity:0; transform:translate(-50%,-5px); pointer-events:none; transition:opacity .5s ease,transform .5s ease; }
 .return-notice.show { opacity:1; transform:translate(-50%,0); }
 .loading-screen { position:absolute; z-index:100; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:13px; background:#08090c; transition:opacity .9s ease,visibility .9s; }
@@ -136,7 +126,6 @@ button:focus-visible, a:focus-visible { outline:1px solid var(--brass-light); ou
   .controls-hint { left:23px; bottom:23px; }
   .travel-indicator { right:24px; bottom:22px; }
   .inspect-panel { right:clamp(90px,14vw,135px); width:min(350px,42vw); }
-  .astrolabe-panel, .portal-panel { width:min(390px,46vw); }
   .painting-panel { left:50%; right:auto; width:min(720px,calc(100vw - 46px)); max-height:44vh; }
   .painting-info-grid { grid-template-columns:minmax(150px,.78fr) minmax(230px,1.22fr); gap:20px; }
 }
@@ -159,7 +148,6 @@ button:focus-visible, a:focus-visible { outline:1px solid var(--brass-light); ou
   .object-prompt { bottom:15%; font-size:7px; }
   .inspect-panel { top:auto; right:12px; bottom:12px; left:12px; width:auto; max-height:min(65vh,570px); padding:16px 17px 14px; transform:translateY(18px); }
   .inspect-panel.is-open { transform:translateY(0); }
-  .astrolabe-panel, .portal-panel { max-height:min(68vh,620px); }
   .panel-body { padding-top:20px; }
   .panel-body h2 { font-size:34px; }
   .panel-instruction { margin-bottom:18px; }
