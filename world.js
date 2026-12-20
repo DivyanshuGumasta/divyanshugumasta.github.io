@@ -680,7 +680,7 @@
     }
     mesh(screen,new THREE.BoxGeometry(5.7,.1,.24),frameMat,[0,4.02,.1]);
     mesh(screen,new THREE.BoxGeometry(5.7,.1,.24),frameMat,[0,-4.02,.1]);
-    screen.scale.setScalar(3.12);
+    screen.scale.setScalar(3.98);
     World.scene.add(screen);
     World.mirrorAboutScreen=screen;
     World.mirrorPortalOpen=false;
@@ -859,8 +859,11 @@
     // The About display is the first-person traveller's "body": only a short distance
     // behind the camera, never far back near the astrolabe or ahead in the visitor's view.
     const forward=World.camera.getWorldDirection(new THREE.Vector3()).normalize();
+    const cameraRight= new THREE.Vector3(1,0,0)
+      .applyQuaternion(World.camera.quaternion).normalize();
     screen.position.copy(World.camera.position)
-      .addScaledVector(forward,-1.8);
+      .addScaledVector(forward,-1.8)
+      .addScaledVector(cameraRight,-.45);
     screen.position.y+=Math.sin(time*.42)*.025;
 
     // Follow the camera's full 3D pitch, not only its horizontal heading.
