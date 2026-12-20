@@ -268,16 +268,16 @@
     const edge=mat(0x41413b,.96,.02);
     // An irregular, bevelled slab instead of a primitive rectangular table top.
     const shape=new THREE.Shape();
-    shape.moveTo(-4.65,-2.65);shape.lineTo(-4.25,-2.9);shape.lineTo(4.28,-2.83);
-    shape.lineTo(4.58,-2.43);shape.lineTo(4.48,2.48);shape.lineTo(4.08,2.82);
-    shape.lineTo(-4.25,2.76);shape.lineTo(-4.62,2.41);shape.closePath();
+    shape.moveTo(-5.75,-2.65);shape.lineTo(-5.3,-2.9);shape.lineTo(5.35,-2.83);
+    shape.lineTo(5.8,-2.43);shape.lineTo(5.68,2.48);shape.lineTo(5.15,2.82);
+    shape.lineTo(-5.3,2.76);shape.lineTo(-5.72,2.41);shape.closePath();
     const geometry=new THREE.ExtrudeGeometry(shape,{depth:.65,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.13,bevelThickness:.1,curveSegments:4});
     const slab=mesh(group,geometry,stone,[0,2.45,0],[-Math.PI/2,0,0]);
     slab.geometry.computeVertexNormals();
     // The top plane is at y=3.20 after the extrusion and bevel.
     const topY=3.2;
     // Heavy supports with chipped feet and recessed stone bands.
-    for(const x of [-3.55,3.55]){
+    for(const x of [-4.55,4.55]){
       for(const z of [-1.85,1.85]){
         mesh(group,new THREE.BoxGeometry(1.15,2.3,1.15),stone,[x,1.15,z],[rand(-.02,.02),rand(-.035,.035),rand(-.025,.025)]);
         mesh(group,new THREE.BoxGeometry(1.48,.27,1.48),dark,[x,.15,z]);
@@ -298,11 +298,11 @@
     for(let i=0;i<25;i++){
       const s=rand(.045,.18);
       mesh(group,new THREE.DodecahedronGeometry(s,0),i%2?dark:edge,
-        [rand(-4.3,4.3),topY+.02,rand(-2.55,2.55)],[rand(0,3),rand(0,3),rand(0,3)],[1.4,.3,.9]);
+        [rand(-5.45,5.45),topY+.02,rand(-2.55,2.55)],[rand(0,3),rand(0,3),rand(0,3)],[1.4,.3,.9]);
     }
     const brass=mat(0xa58b5f,.36,.72);
     const watch=makeWatch(group,[-1.85,topY+.09,-.05],brass,dark);
-    const back=makeReturnStone(group,[3.85,topY+.1,1.45],stone,brass);
+    const back=makeReturnStone(group,[4.75,topY+.1,1.45],stone,brass);
     World.watch=watch;World.returnStone=back;
     World.tableTopY=topY;World.tablePosition=group.position.clone();
   }
