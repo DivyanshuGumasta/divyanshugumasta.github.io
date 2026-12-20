@@ -20,7 +20,7 @@ Open http://localhost:8080 in a modern browser with WebGL enabled.
 - **Click the pocket watch** to inspect the timeline. Scroll to rotate the dial beneath its fixed minute hand.
 - **Click the painting** mounted on the pillar to inspect the project archive. Its miniature relief changes with each project; scroll, use the arrows, or select a marker to move between projects.
 - **Click the astrolabe table** at the front-left of the painting pillar to inspect the skills and tools. Scroll to rotate its rings.
-- **Click the mirror portal** at the front-right of the pillar to reveal the About section and step through to GitHub, LinkedIn, or email.
+- **Approach the floating mirror** framed by the large distant ring. Its surface reflects the environment and a faceless visitor silhouette; a hovering screen beside it displays the About section. Click the mirror to turn it into a portal, then click the GitHub, LinkedIn, or Email threshold on its surface.
 - **Escape / Return** to leave an artefact and return to the world.
 - The page does not use document scrolling to move through conventional content sections.
 
@@ -42,5 +42,5 @@ Three.js and GSAP are loaded from CDN. Geometry, fog layers, particles, and the 
 - A substantial, weathered stone table in the foreground.
 - A pocket watch, a framed painting, an astrolabe table, and a mirror portal are physical objects, not HTML illustrations.
 - The watch is a timeline instrument; the pillar painting reveals project-specific miniature reliefs.
-- The astrolabe is a rotating index of skills and tools; the mirror is a portal to the owner's About and contact destinations.
+- The astrolabe is a rotating index of skills and tools. The distant floating arch frames a reflective mirror, accompanied by a floating About screen; clicking the mirror turns it into a portal with clickable contact thresholds.
 - The environment is the interface. Portfolio information appears when its corresponding artefact is inspected.
