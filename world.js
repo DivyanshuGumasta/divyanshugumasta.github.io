@@ -7,7 +7,7 @@
     ready: false, mode: "world", travel: 0,
     lookTarget: null, focusPosition: null,
     pointer: null, raycaster: null, manualFocus: false,
-    hovered: null, drag: null, yaw: 0, pitch: 0,
+    hovered: null, drag: null, yaw: 0, pitch: 0, bookWheelAccum: 0,
     watch: null, book: null, returnStone: null,
     timelineDial: null, minuteHand: null,
     projection: null, projectModels: [],
@@ -605,7 +605,7 @@
 
   function updateWatch(deltaY) {
     if(!World.timelineDial)return;
-    World.timelineDial.rotation.z += -deltaY*.0022;
+    World.timelineDial.rotation.z += -deltaY*.0044;
     const index=((Math.round(-World.timelineDial.rotation.z/(Math.PI/6))%12)+12)%12;
     const slot=index===0?12:index;
     if(slot!==World.timelineSlot){
@@ -619,7 +619,8 @@
     if(World.mode==="watch"){
       updateWatch(e.deltaY);
     }else if(World.mode==="book"){
-      if(Math.abs(e.deltaY)>8)projectStep(e.deltaY>0?1:-1);
+      World.bookWheelAccum += e.deltaY;
+      if(Math.abs(World.bookWheelAccum)>85){projectStep(World.bookWheelAccum>0?1:-1);World.bookWheelAccum=0;}
     }else{
       World.travel=clamp(World.travel+e.deltaY*.00072,0,1);
       if(World.travel>.035){
@@ -681,7 +682,13 @@
       if(e.pointerType==="touch" && World.mode==="world"){
         if(Math.abs(dy)>Math.abs(dx))World.travel=clamp(World.travel-dy*.0012,0,1);
         else {World.yaw=clamp(World.yaw-dx*.003,-.8,.8);}
-      }else{
+      }else if(e.pointerType==="touch" && World.mode==="watch"){
+        updateWatch(-dy*2.2);
+      }else if(e.pointerType==="touch" && World.mode==="book"){
+        World.drag.stepAccum=(World.drag.stepAccum||0)+dy;
+        if(World.drag.stepAccum < -58){projectStep(1);World.drag.stepAccum=0;}
+        else if(World.drag.stepAccum > 58){projectStep(-1);World.drag.stepAccum=0;}
+      }else if(World.mode==="world"){
         World.yaw=clamp(World.yaw-dx*.0025,-.8,.8);
         World.pitch=clamp(World.pitch+dy*.0017,-.45,.45);
       }
@@ -694,8 +701,8 @@
 
   function handlePointerDown(e) {
     if(e.button!==0 && e.pointerType!=="touch")return;
-    World.drag={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false,pointerId:e.pointerId};
-    if(World.renderer.domElement.setPointerCapture)World.renderer.domElement.setPointerCapture(e.pointerId);
+    if(e.target.closest && e.target.closest("button,a"))return;
+    World.drag={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false,pointerId:e.pointerId,stepAccum:0};
   }
 
   function handlePointerUp(e) {
@@ -780,12 +787,13 @@
       const initial=poseAt(0);
       World.camera.position.copy(initial.p);World.lookTarget.copy(initial.target);
       window.addEventListener("resize",resize,{passive:true});
-      renderer.domElement.addEventListener("pointerdown",handlePointerDown);
-      renderer.domElement.addEventListener("pointermove",handlePointerMove);
-      renderer.domElement.addEventListener("pointerup",handlePointerUp);
-      renderer.domElement.addEventListener("pointercancel",()=>{World.drag=null;});
-      renderer.domElement.addEventListener("pointerleave",()=>{if(!World.drag)setHovered(null);});
-      renderer.domElement.addEventListener("wheel",onWheel,{passive:false});
+      const gameRoot=document.getElementById("game");
+      gameRoot.addEventListener("pointerdown",handlePointerDown);
+      gameRoot.addEventListener("pointermove",handlePointerMove);
+      gameRoot.addEventListener("pointerup",handlePointerUp);
+      gameRoot.addEventListener("pointercancel",()=>{World.drag=null;});
+      gameRoot.addEventListener("pointerleave",()=>{if(!World.drag)setHovered(null);});
+      window.addEventListener("wheel",onWheel,{passive:false});
       window.addEventListener("keydown",e=>{
         if(e.key==="Escape" && World.mode!=="world")leaveInspection();
         else if(World.mode==="world" && (e.key==="ArrowDown"||e.key==="PageDown"))World.travel=clamp(World.travel+.06,0,1);
