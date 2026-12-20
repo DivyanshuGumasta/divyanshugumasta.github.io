@@ -7,8 +7,8 @@
     ready: false, mode: "world", travel: 0,
     lookTarget: null, focusPosition: null,
     pointer: null, raycaster: null, manualFocus: false,
-    hovered: null, drag: null, yaw: 0, pitch: 0, bookWheelAccum: 0,
-    watch: null, book: null, returnStone: null,
+    hovered: null, drag: null, yaw: 0, pitch: 0, projectWheelAccum: 0,
+    watch: null, painting: null, returnStone: null,
     timelineDial: null, minuteHand: null,
     projection: null, projectModels: [],
     fogPlanes: [], floaters: [], dust: null,
@@ -302,9 +302,8 @@
     }
     const brass=mat(0xa58b5f,.36,.72);
     const watch=makeWatch(group,[-1.85,topY+.09,-.05],brass,dark);
-    const book=makeBook(group,[1.55,topY+.09,.04],mat(0x342d25,.9,.04),mat(0x9b8e73,.87,.02),brass);
     const back=makeReturnStone(group,[3.85,topY+.1,1.45],stone,brass);
-    World.watch=watch;World.book=book;World.returnStone=back;
+    World.watch=watch;World.returnStone=back;
     World.tableTopY=topY;World.tablePosition=group.position.clone();
   }
 
@@ -358,31 +357,48 @@
     return root;
   }
 
-  function makeBook(parent,position,coverMat,paperMat,brass) {
-    const root=new THREE.Group();root.position.set(...position);root.rotation.x=-Math.PI/2;root.rotation.z=.06;parent.add(root);
-    // Thick page block with visible layered edges.
-    mesh(root,new THREE.BoxGeometry(2.72,.12,1.95),paperMat,[0,0,0]);
-    for(let i=0;i<7;i++){
-      mesh(root,new THREE.BoxGeometry(2.66,.008,1.9),mat(i%2?0x9d9077:0xb2a487,.9,0),
-        [0,-.055+i*.014,0]);
-    }
-    // Spine and embossed page borders.
-    mesh(root,new THREE.BoxGeometry(.22,.31,2.05),coverMat,[-1.32,-.01,0]);
-    mesh(root,new THREE.BoxGeometry(2.8,.12,.08),brass,[0,.075,.94]);
-    mesh(root,new THREE.BoxGeometry(2.8,.12,.08),brass,[0,.075,-.94]);
-    mesh(root,new THREE.BoxGeometry(.08,.12,1.9),brass,[1.35,.075,0]);
-    // Cover hinged at the spine. Opening it lifts the cover into the scene.
-    const pivot=new THREE.Group();pivot.position.set(-1.3,.1,0);root.add(pivot);
-    mesh(pivot,new THREE.BoxGeometry(2.72,.15,1.98),coverMat,[1.36,0,0]);
-    mesh(pivot,new THREE.BoxGeometry(2.36,.012,1.62),brass,[1.36,.083,0]);
-    mesh(pivot,new THREE.TorusGeometry(.25,.018,5,36),brass,[1.36,.094,0]);
-    for(const sx of [-1,1])for(const sz of [-1,1]){
-      mesh(pivot,new THREE.BoxGeometry(.28,.014,.018),brass,[1.36+sx*1.05,.095,sz*.72],[0,0,sx*sz*.55]);
-    }
-    root.userData.pivot=pivot;
-    addInteractable(root,"book",1.48);
-    root.userData.interaction="book";
-    return root;
+  function paintingTexture() {
+    const canvas=document.createElement("canvas");canvas.width=768;canvas.height=512;
+    const c=canvas.getContext("2d");
+    const sky=c.createLinearGradient(0,0,0,512);
+    sky.addColorStop(0,"#252b2d");sky.addColorStop(.52,"#59615e");sky.addColorStop(1,"#262b29");
+    c.fillStyle=sky;c.fillRect(0,0,768,512);
+    const haze=c.createRadialGradient(390,245,10,390,245,330);
+    haze.addColorStop(0,"rgba(202,193,164,.42)");haze.addColorStop(1,"rgba(202,193,164,0)");
+    c.fillStyle=haze;c.fillRect(0,0,768,512);
+    for(let i=0;i<34;i++){const x=rand(-60,820),y=rand(35,220),rx=rand(35,125),ry=rand(14,43);c.fillStyle="rgba(28,33,34,"+rand(.035,.13)+")";c.beginPath();c.ellipse(x,y,rx,ry,rand(-.2,.2),0,Math.PI*2);c.fill();}
+    c.fillStyle="rgba(21,26,27,.66)";c.beginPath();c.moveTo(0,360);c.lineTo(70,315);c.lineTo(115,332);c.lineTo(178,275);c.lineTo(222,319);c.lineTo(290,294);c.lineTo(344,337);c.lineTo(420,286);c.lineTo(488,327);c.lineTo(556,280);c.lineTo(620,323);c.lineTo(690,290);c.lineTo(768,345);c.lineTo(768,512);c.lineTo(0,512);c.closePath();c.fill();
+    c.strokeStyle="rgba(183,174,146,.28)";c.lineWidth=5;c.beginPath();c.moveTo(0,392);c.quadraticCurveTo(360,338,768,387);c.stroke();
+    c.strokeStyle="rgba(205,190,151,.42)";c.lineWidth=3;c.beginPath();c.moveTo(372,326);c.lineTo(372,185);c.lineTo(400,154);c.lineTo(430,185);c.lineTo(430,323);c.stroke();c.beginPath();c.moveTo(355,205);c.quadraticCurveTo(400,120,448,205);c.stroke();
+    for(let i=0;i<95;i++){c.strokeStyle="rgba(218,211,190,"+rand(.025,.12)+")";c.lineWidth=rand(1,3);c.beginPath();const x=rand(0,768),y=rand(130,500);c.moveTo(x,y);c.lineTo(x+rand(-22,22),y+rand(5,32));c.stroke();}
+    const vignette=c.createRadialGradient(384,256,145,384,256,460);vignette.addColorStop(0,"rgba(0,0,0,0)");vignette.addColorStop(1,"rgba(0,0,0,.48)");c.fillStyle=vignette;c.fillRect(0,0,768,512);
+    const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;return texture;
+  }
+
+  function makePaintingPillar() {
+    const root=new THREE.Group();root.position.set(-1.8,0,-24.5);World.scene.add(root);
+    const stone=mat(0x494a45,.98,.015),dark=mat(0x252827,.92,.04),brass=mat(0xa68e65,.5,.48);
+    mesh(root,new THREE.BoxGeometry(5.55,11.8,1.7),stone,[0,5.9,0]);
+    mesh(root,new THREE.BoxGeometry(6.05,.62,2.15),dark,[0,.32,0]);
+    mesh(root,new THREE.BoxGeometry(5.8,.22,1.98),brass,[0,.68,0]);
+    mesh(root,new THREE.BoxGeometry(5.9,.48,2.08),dark,[0,11.62,0]);
+    mesh(root,new THREE.BoxGeometry(6.25,.22,2.28),stone,[0,11.94,0]);
+    const faceZ=.91;
+    mesh(root,new THREE.BoxGeometry(4.35,3.38,.24),dark,[0,5.9,faceZ]);
+    mesh(root,new THREE.BoxGeometry(4.12,3.16,.10),brass,[0,5.9,faceZ+.16]);
+    mesh(root,new THREE.PlaneGeometry(3.82,2.88),new THREE.MeshBasicMaterial({map:paintingTexture(),side:THREE.DoubleSide}),[0,5.9,faceZ+.225]);
+    for(const x of [-1.99,1.99])mesh(root,new THREE.BoxGeometry(.055,2.98,.07),brass,[x,5.9,faceZ+.29]);
+    for(const y of [4.42,7.38])mesh(root,new THREE.BoxGeometry(4.02,.055,.07),brass,[0,y,faceZ+.29]);
+    // The information tab is a physical plaque attached beneath the painting.
+    mesh(root,new THREE.BoxGeometry(3.55,.72,.16),dark,[0,3.72,faceZ]);
+    mesh(root,new THREE.BoxGeometry(3.38,.55,.055),brass,[0,3.72,faceZ+.11]);
+    const label=document.createElement("canvas");label.width=768;label.height=128;const ctx=label.getContext("2d");
+    ctx.fillStyle="#bda982";ctx.font="500 29px Georgia";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("THE PROJECT ARCHIVE",384,43);
+    ctx.fillStyle="#77766b";ctx.font="18px monospace";ctx.fillText("SELECT THE PAINTING TO EXPLORE",384,91);
+    const labelTexture=new THREE.CanvasTexture(label);labelTexture.colorSpace=THREE.SRGBColorSpace;
+    mesh(root,new THREE.PlaneGeometry(3.18,.52),new THREE.MeshBasicMaterial({map:labelTexture,transparent:true,side:THREE.DoubleSide}),[0,3.72,faceZ+.15]);
+    const hit=addInteractable(root,"painting",2.05);hit.position.set(0,5.9,faceZ+.35);
+    World.painting=root;return root;
   }
 
   function makeReturnStone(parent,position,stone,brass) {
@@ -424,15 +440,14 @@
   }
 
   function makeHologramStage() {
-    const root=new THREE.Group();root.position.set(1.55,3.72,7.3);root.visible=false;
-    World.scene.add(root);World.projection=root;
+    // The project miniature is revealed inside the painting, like a moving relief.
+    const root=new THREE.Group();root.position.set(0,4.72,1.82);root.scale.setScalar(.56);root.visible=false;
+    World.painting.add(root);World.projection=root;
     const baseMat=dioramaMaterial(0x657a7b,.52);
     mesh(root,new THREE.CylinderGeometry(2.15,2.28,.08,64),baseMat,[0,0,0]);
     mesh(root,new THREE.TorusGeometry(2.18,.025,6,64),dioramaMaterial(0xb9a47a,.78),[0,.06,0]);
-    const core=mesh(root,new THREE.TorusGeometry(1.78,.012,5,80),dioramaMaterial(0x99a5a1,.42),[0,.11,0]);
-    core.rotation.x=Math.PI/2;
-    World.projectBase=root;
-    setDiorama("rain");
+    const core=mesh(root,new THREE.TorusGeometry(1.78,.012,5,80),dioramaMaterial(0x99a5a1,.42),[0,.11,0]);core.rotation.x=Math.PI/2;
+    World.projectBase=root;setDiorama("rain");
   }
 
   function clearDiorama() {
@@ -560,20 +575,17 @@
     World.mode="watch";World.yaw=0;World.pitch=0;
     const p=World.watch.getWorldPosition(new THREE.Vector3());
     tweenFocus([p.x,p.y+3.2,p.z+7.5],[p.x+2.4,p.y,p.z],1.45);
-    if(window.gsap)window.gsap.to(World.book.userData.pivot.rotation,{y:0,duration:.5});
     event("mode",{mode:"watch"});
     event("timeline",{slot:World.timelineSlot});
   }
 
-  function enterBook() {
-    if(World.mode!=="world")return;
-    World.mode="book";World.yaw=0;World.pitch=0;
-    const p=World.book.getWorldPosition(new THREE.Vector3());
-    tweenFocus([p.x-.1,p.y+3.7,p.z+8.3],[p.x+2.8,p.y+.5,p.z],1.55);
-    if(window.gsap)window.gsap.to(World.book.userData.pivot.rotation,{y:-1.82,duration:1.0,ease:"power3.inOut"});
+  function enterPainting() {
+    if(World.mode!=="world" || World.travel<.08)return;
+    World.mode="painting";World.yaw=0;World.pitch=0;
+    const p=World.painting.localToWorld(new THREE.Vector3(0,5.9,.95));
+    tweenFocus([p.x,p.y+.3,p.z+6.2],[p.x,p.y,p.z],1.45);
     if(World.projection)World.projection.visible=true;
-    event("mode",{mode:"book"});
-    event("project",{index:0});
+    event("mode",{mode:"painting"});event("project",{index:0});
   }
 
   function leaveInspection() {
@@ -581,9 +593,6 @@
     const previous=World.mode;
     World.mode="world";
     if(World.projection)World.projection.visible=false;
-    if(window.gsap){
-      window.gsap.to(World.book.userData.pivot.rotation,{y:0,duration:.65,ease:"power2.inOut"});
-    }
     const pose=poseAt(World.travel);
     tweenFocus(pose.p.toArray(),pose.target.toArray(),1.3);
     event("mode",{mode:"world",previous});
@@ -591,7 +600,7 @@
 
   function interact(action) {
     if(action==="watch")enterWatch();
-    else if(action==="book")enterBook();
+    else if(action==="painting")enterPainting();
     else if(action==="return") {
       if(World.mode!=="world")leaveInspection();
       else {World.travel=0;const pose=poseAt(0);tweenFocus(pose.p.toArray(),pose.target.toArray(),1.1);}
@@ -614,26 +623,22 @@
     }
   }
 
+  function setTravel(value) {
+    World.travel=clamp(value,0,1);
+    const intro=document.getElementById("intro-mark");if(intro)intro.classList.toggle("is-dimmed",World.travel>.035);
+    const marker=document.getElementById("travel-marker");if(marker)marker.style.transform="translateX("+Math.round(World.travel*60)+"px)";
+    const depth=document.getElementById("world-depth");if(depth)depth.textContent="DEPTH "+(World.travel*100).toFixed(1).padStart(4,"0");
+  }
+
   function onWheel(e) {
     e.preventDefault();
     if(World.mode==="watch"){
       updateWatch(e.deltaY);
-    }else if(World.mode==="book"){
-      World.bookWheelAccum += e.deltaY;
-      if(Math.abs(World.bookWheelAccum)>85){projectStep(World.bookWheelAccum>0?1:-1);World.bookWheelAccum=0;}
+    }else if(World.mode==="painting"){
+      World.projectWheelAccum += e.deltaY;
+      if(Math.abs(World.projectWheelAccum)>85){projectStep(World.projectWheelAccum>0?1:-1);World.projectWheelAccum=0;}
     }else{
-      World.travel=clamp(World.travel+e.deltaY*.00072,0,1);
-      if(World.travel>.035){
-        const intro=document.getElementById("intro-mark");
-        if(intro)intro.classList.add("is-dimmed");
-      }else{
-        const intro=document.getElementById("intro-mark");
-        if(intro)intro.classList.remove("is-dimmed");
-      }
-      const marker=document.getElementById("travel-marker");
-      if(marker)marker.style.transform="translateX("+Math.round(World.travel*60)+"px)";
-      const depth=document.getElementById("world-depth");
-      if(depth)depth.textContent="DEPTH "+(World.travel*100).toFixed(1).padStart(4,"0");
+      setTravel(World.travel+e.deltaY*.00072);
     }
   }
 
@@ -666,7 +671,7 @@
     const crosshair=document.getElementById("crosshair");
     if(prompt){
       if(action){
-        const labels={watch:"OPEN THE POCKET WATCH",book:"OPEN THE FIELD BOOK",return:"RETURN TO THE BEGINNING"};
+        const labels={watch:"OPEN THE POCKET WATCH",painting:World.travel<.08?"PRESS ↓ TO APPROACH":"VIEW THE PROJECTS",return:"RETURN TO THE BEGINNING"};
         if(promptText)promptText.textContent=labels[action]||"INSPECT";
         prompt.classList.add("visible");
       }else prompt.classList.remove("visible");
@@ -684,7 +689,7 @@
         else {World.yaw=clamp(World.yaw-dx*.003,-.8,.8);}
       }else if(e.pointerType==="touch" && World.mode==="watch"){
         updateWatch(-dy*2.2);
-      }else if(e.pointerType==="touch" && World.mode==="book"){
+      }else if(e.pointerType==="touch" && World.mode==="painting"){
         World.drag.stepAccum=(World.drag.stepAccum||0)+dy;
         if(World.drag.stepAccum < -58){projectStep(1);World.drag.stepAccum=0;}
         else if(World.drag.stepAccum > 58){projectStep(-1);World.drag.stepAccum=0;}
@@ -779,6 +784,7 @@
       makeStarfield();
       makeArchitecture();
       makeStoneTable();
+      makePaintingPillar();
       makeFog();
       makeDust();
       makeHologramStage();
@@ -796,8 +802,8 @@
       window.addEventListener("wheel",onWheel,{passive:false});
       window.addEventListener("keydown",e=>{
         if(e.key==="Escape" && World.mode!=="world")leaveInspection();
-        else if(World.mode==="world" && (e.key==="ArrowDown"||e.key==="PageDown"))World.travel=clamp(World.travel+.06,0,1);
-        else if(World.mode==="world" && (e.key==="ArrowUp"||e.key==="PageUp"))World.travel=clamp(World.travel-.06,0,1);
+        else if(World.mode==="world" && (e.key==="ArrowDown"||e.key==="PageDown")){e.preventDefault();setTravel(World.travel+.16);}
+        else if(World.mode==="world" && (e.key==="ArrowUp"||e.key==="PageUp")){e.preventDefault();setTravel(World.travel-.16);}
       });
       const sigil=document.getElementById("home-sigil");
       if(sigil)sigil.addEventListener("click",e=>{e.preventDefault();World.travel=0;World.yaw=0;World.pitch=0;leaveInspection();});
