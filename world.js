@@ -596,7 +596,13 @@
     if(World.mode==="world")return;
     const previous=World.mode;
     World.mode="world";
-    World.camera.up.set(0,1,0);
+    if(previous==="watch" && window.gsap){
+      // Keep the top-down basis valid while pulling back, then ease toward world-up.
+      window.gsap.killTweensOf(World.camera.up);
+      window.gsap.to(World.camera.up,{x:0,y:1,z:0,duration:1.3,ease:"power3.inOut"});
+    }else{
+      World.camera.up.set(0,1,0);
+    }
     if(World.projection)World.projection.visible=false;
     const pose=poseAt(World.travel);
     tweenFocus(pose.p.toArray(),pose.target.toArray(),1.3);
