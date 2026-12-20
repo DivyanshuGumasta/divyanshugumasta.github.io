@@ -60,7 +60,7 @@ button:focus-visible, a:focus-visible { outline:1px solid var(--brass-light); ou
 .crosshair i { position:absolute; left:6px; top:0; width:1px; height:14px; background:#e3ddcf; }
 .crosshair i:last-child { left:0; top:6px; width:14px; height:1px; }
 .crosshair.is-hot { opacity:.8; }
-.inspect-panel { position:absolute; z-index:30; top:50%; right:clamp(28px,7vw,105px); width:min(370px,33vw); max-height:82vh; overflow:auto; padding:22px 24px 20px; border:1px solid rgba(216,189,139,.26); background:linear-gradient(145deg,rgba(17,18,19,.91),rgba(8,9,11,.88)); box-shadow:0 22px 90px rgba(0,0,0,.4); backdrop-filter:blur(16px); opacity:0; visibility:hidden; transform:translate(18px,-46%); transition:opacity .42s ease,transform .42s ease,visibility .42s; }
+.inspect-panel { touch-action:none; position:absolute; z-index:30; top:50%; right:clamp(28px,7vw,105px); width:min(370px,33vw); max-height:82vh; overflow:auto; padding:22px 24px 20px; border:1px solid rgba(216,189,139,.26); background:linear-gradient(145deg,rgba(17,18,19,.91),rgba(8,9,11,.88)); box-shadow:0 22px 90px rgba(0,0,0,.4); backdrop-filter:blur(16px); opacity:0; visibility:hidden; transform:translate(18px,-46%); transition:opacity .42s ease,transform .42s ease,visibility .42s; }
 .inspect-panel.is-open { opacity:1; visibility:visible; transform:translate(0,-46%); }
 .panel-topline { display:flex; align-items:center; justify-content:space-between; padding-bottom:13px; border-bottom:1px solid var(--line); color:rgba(216,189,139,.75); font:7px var(--mono); letter-spacing:.18em; }
 .close-inspect { border:0; background:transparent; color:rgba(230,225,214,.62); cursor:pointer; font:7px var(--mono); letter-spacing:.13em; transition:color .2s ease; }
