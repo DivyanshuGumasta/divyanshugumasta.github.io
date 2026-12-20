@@ -9,7 +9,7 @@
     pointer: null, raycaster: null, manualFocus: false,
     hovered: null, drag: null, yaw: 0, pitch: 0, projectWheelAccum: 0,
     watch: null, painting: null, returnStone: null,
-    tableGroup: null, tableBaseX: 0, watchHomeX: 0, watchTableShift: 0,
+    tableGroup: null, tableBaseX: 0, watchTableShift: 0,
     timelineDial: null, minuteHand: null,
     projection: null, projectModels: [],
     fogPlanes: [], floaters: [], dust: null,
@@ -305,7 +305,7 @@
     const brass=mat(0xa58b5f,.36,.72);
     const watch=makeWatch(group,[-1.85,topY+.09,-.05],brass,dark);
     const back=makeReturnStone(group,[4.75,topY+.1,1.45],stone,brass);
-    World.watch=watch;World.watchHomeX=watch.position.x;World.returnStone=back;
+    World.watch=watch;World.returnStone=back;
     World.tableTopY=topY;World.tablePosition=group.position.clone();
   }
 
@@ -575,19 +575,15 @@
   }
 
   function moveTableForWatch(shifted,duration=1.35) {
-    if(!World.tableGroup||!World.watch)return;
+    if(!World.tableGroup)return;
     const offset=shifted?World.watchTableShift:0;
     const tableX=World.tableBaseX+offset;
-    const watchX=World.watchHomeX-offset;
     if(window.gsap){
       window.gsap.killTweensOf(World.tableGroup.position);
-      window.gsap.killTweensOf(World.watch.position);
+      // The watch remains fixed to the tabletop; move the table as one solid object.
       window.gsap.to(World.tableGroup.position,{x:tableX,duration,ease:"power3.inOut"});
-      // Counter-move the watch locally so its world/screen position does not change.
-      window.gsap.to(World.watch.position,{x:watchX,duration,ease:"power3.inOut"});
     }else{
       World.tableGroup.position.x=tableX;
-      World.watch.position.x=watchX;
     }
   }
 
