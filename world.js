@@ -11,7 +11,7 @@
     watch: null, painting: null, returnStone: null,
     astrolabe: null, astrolabeRings: [],
     mirror: null, mirrorSurface: null, mirrorMaterial: null, mirrorPortalMaterial: null,
-    mirrorSilhouette: null, mirrorCubeCamera: null, mirrorCubeTarget: null,
+    mirrorSilhouette: null, mirrorCubeCamera: null, mirrorCubeTarget: null, portalCore: null,
     mirrorAboutScreen: null, mirrorContactNodes: [], mirrorPortalOpen: false, mirrorLastUpdate: 0,
     tableGroup: null, tableBaseX: 0, watchTableShift: 0,
     timelineDial: null, minuteHand: null,
@@ -563,9 +563,9 @@
       if(line)c.fillText(line,x,y);
       return y+lineHeight*1.6;
     };
-    c.fillStyle="#d7d5cb";c.font="26px Georgia";
+    c.fillStyle="#d7d5cb";c.font="24px Georgia";
     let y=470;
-    paragraphs.forEach(paragraph=>{y=wrap(paragraph,72,y,616,43);});
+    paragraphs.forEach(paragraph=>{y=wrap(paragraph,72,y,616,39);});
     y+=18;
     c.fillStyle="#b99d6d";c.font="19px monospace";c.fillText("BUILT BY MAKING. REFINED BY TESTING.",72,y);
     c.fillStyle="rgba(222,216,203,.48)";c.font="17px monospace";
