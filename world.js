@@ -30,8 +30,8 @@
       { position: [15.6, 7.4, -38.8], target: [16.0, 5.7, -49.0] },
       // 4 — arrive at the floating platform and the astrolabe.
       { position: [19.1, 8.5, -49.8], target: [19.0, 6.25, -58.0] },
-      // 5 — finish just below the mirror, looking up into its face.
-      { position: [19.0, 3.6, -67.5], target: [19.0, 15.3, -86.0] }
+      // 5 — finish below the arch on its normal axis, looking directly into the tilted mirror.
+      { position: [24.31, 6.57, -63.46], target: [19.0, 16.0, -86.0] }
     ]
   };
 
@@ -680,7 +680,7 @@
     }
     mesh(screen,new THREE.BoxGeometry(5.7,.1,.24),frameMat,[0,4.02,.1]);
     mesh(screen,new THREE.BoxGeometry(5.7,.1,.24),frameMat,[0,-4.02,.1]);
-    screen.scale.setScalar(1.28);
+    screen.scale.setScalar(1.72);
     World.scene.add(screen);
     World.mirrorAboutScreen=screen;
     World.mirrorPortalOpen=false;
@@ -856,19 +856,17 @@
     const screen=World.mirrorAboutScreen;
     if(!screen || !World.camera)return;
 
-    // The About display is the traveller's unseen first-person "body".
-    // It remains behind the camera, never in front as a separate character.
-    const forward=World.camera.getWorldDirection(new THREE.Vector3());
-    const horizontalForward=new THREE.Vector3(forward.x,0,forward.z).normalize();
-    if(horizontalForward.lengthSq()<.0001)horizontalForward.set(0,0,-1);
-
+    // The About display is the first-person traveller's "body": only a short distance
+    // behind the camera, never far back near the astrolabe or ahead in the visitor's view.
+    const forward=World.camera.getWorldDirection(new THREE.Vector3()).normalize();
     screen.position.copy(World.camera.position)
-      .addScaledVector(horizontalForward,-9.5);
-    screen.position.y-=.45+Math.sin(time*.42)*.035;
+      .addScaledVector(forward,-1.8);
+    screen.position.y+=Math.sin(time*.42)*.025;
 
-    // Its printed face points toward the mirror/forward direction.
-    // The texture itself is pre-flipped, so the planar reflection reads normally.
-    screen.lookAt(screen.position.clone().add(horizontalForward));
+    // Follow the camera's full 3D pitch, not only its horizontal heading.
+    // At the mirror the camera looks upward, so the About panel tilts upward too,
+    // with its readable face aimed toward the mirror.
+    screen.lookAt(screen.position.clone().add(forward));
   }
 
   function tweenFocus(position,target,duration=1.35) {
@@ -929,8 +927,10 @@
     setMirrorPortal(false);
     World.camera.up.set(0,1,0);
     const centre=World.mirror.getWorldPosition(new THREE.Vector3());
-    // Remain below the arch and approach its face while looking upward.
-    const cameraPosition=centre.clone().add(new THREE.Vector3(0,-8.5,25));
+    const mirrorRotation=new THREE.Matrix4().extractRotation(World.mirror.matrixWorld);
+    const mirrorNormal=new THREE.Vector3(0,0,1).applyMatrix4(mirrorRotation).normalize();
+    // Stand beneath the tilted arch and face directly along the mirror's normal.
+    const cameraPosition=centre.clone().addScaledVector(mirrorNormal,25);
     tweenFocus(cameraPosition.toArray(),centre.toArray(),1.55);
     event("mode",{mode:"mirror"});
   }
@@ -1252,8 +1252,8 @@
       World.camera.position.lerp(pose.p,.055);
       World.lookTarget.lerp(target,.055);
     }
-    updateAboutTraveller(time);
     World.camera.lookAt(World.lookTarget);
+    updateAboutTraveller(time);
     // Render a sharp planar reflection as the visitor reaches the mirror.
     if((World.mode==="mirror" || (World.mode==="world"&&World.travel>.76)) &&
        time-World.mirrorLastUpdate>.055){
