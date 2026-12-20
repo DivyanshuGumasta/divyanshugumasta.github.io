@@ -120,6 +120,8 @@ button:focus-visible, a:focus-visible { outline:1px solid var(--brass-light); ou
   .controls-hint { left:23px; bottom:23px; }
   .travel-indicator { right:24px; bottom:22px; }
   .inspect-panel { right:23px; width:min(350px,42vw); }
+  .painting-panel { left:50%; right:auto; width:min(720px,calc(100vw - 46px)); max-height:44vh; }
+  .painting-info-grid { grid-template-columns:minmax(150px,.78fr) minmax(230px,1.22fr); gap:20px; }
 }
 @media(max-width:600px) {
   .identity { top:17px; left:17px; gap:9px; }
