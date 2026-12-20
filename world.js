@@ -16,7 +16,8 @@
     onInteract: null, timelineSlot: 12,
     reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     cameraPath: [
-      { position: [0, 10.5, 19], target: [0, 3.2, -1] },
+      // Opening view: set back and left of the table, looking slightly across it to the right.
+      { position: [-2.6, 11.2, 23.5], target: [1.4, 3.2, -1] },
       { position: [-1.8, 8.5, -7.5], target: [-1.8, 5.9, -23.5] },
       { position: [1.8, 9.2, -12], target: [0, 7.0, -46] },
       { position: [-1.5, 12.0, -37], target: [0, 8.5, -69] },
