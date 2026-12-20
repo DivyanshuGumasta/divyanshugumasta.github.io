@@ -4,7 +4,12 @@ window.ARCHIVE_DATA = {
     role: "Software Developer · AI / ML",
     email: "divyanshugumasta4933@gmail.com",
     github: "https://github.com/DivyanshuGumasta",
-    linkedin: "https://www.linkedin.com/in/divyanshu-gumasta-aba512332/"
+    linkedin: "https://www.linkedin.com/in/divyanshu-gumasta-aba512332/",
+    about: [
+      "Computer Science & Technology student at Shri Shankaracharya Professional University, exploring software development and applied AI / ML.",
+      "I learn by building practical tools: offline-first applications, forecasting systems, and computer-vision prototypes.",
+      "I enjoy understanding how systems work, then turning that understanding into software people can actually use."
+    ]
   },
   timeline: [
     { slot: 12, date: "THE PRESENT", title: "Still becoming.", body: "A few moments make a journey. The rest are the quiet work between them." },
