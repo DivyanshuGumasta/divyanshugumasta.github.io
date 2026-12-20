@@ -9,6 +9,7 @@
     pointer: null, raycaster: null, manualFocus: false,
     hovered: null, drag: null, yaw: 0, pitch: 0, projectWheelAccum: 0,
     watch: null, painting: null, returnStone: null,
+    astrolabe: null, astrolabeRings: [], portal: null,
     tableGroup: null, tableBaseX: 0, watchTableShift: 0,
     timelineDial: null, minuteHand: null,
     projection: null, projectModels: [],
@@ -406,6 +407,158 @@
     World.painting=root;return root;
   }
 
+  function makeAstrolabeTable() {
+    // A compact instrument table at the front-left of the painting pillar.
+    const group=new THREE.Group();
+    group.position.set(-8.15,0,-19.4);
+    World.scene.add(group);
+    World.astrolabe=group;
+
+    const stone=mat(0x41423e,.97,.025);
+    const dark=mat(0x202526,.91,.12);
+    const brass=mat(0xb49a6b,.38,.78);
+    const pale=mat(0xd0bd91,.32,.68);
+
+    mesh(group,new THREE.CylinderGeometry(1.02,1.2,.34,12),stone,[0,.2,0]);
+    mesh(group,new THREE.CylinderGeometry(.68,.82,1.12,12),stone,[0,.92,0]);
+    mesh(group,new THREE.CylinderGeometry(.91,.86,.2,16),dark,[0,1.51,0]);
+    mesh(group,new THREE.CylinderGeometry(1.96,1.82,.34,20),stone,[0,1.76,0]);
+    mesh(group,new THREE.CylinderGeometry(1.78,1.78,.025,48),dark,[0,1.943,0]);
+    mesh(group,new THREE.TorusGeometry(1.87,.035,8,64),brass,[0,1.94,0],[Math.PI/2,0,0]);
+
+    // Three tapered supports make the round stone top read as a real table.
+    for(let i=0;i<3;i++){
+      const a=i*Math.PI*2/3;
+      const x=Math.sin(a)*1.2,z=Math.cos(a)*1.2;
+      mesh(group,new THREE.CylinderGeometry(.12,.18,1.12,8),stone,
+        [x,.78,z],[Math.cos(a)*.14,0,-Math.sin(a)*.14]);
+      mesh(group,new THREE.CylinderGeometry(.22,.24,.13,8),dark,[x,.16,z]);
+    }
+
+    // Engraved degree marks around the astrolabe's outer scale.
+    for(let i=0;i<36;i++){
+      const a=i*Math.PI*2/36,major=i%3===0;
+      const r=major?1.57:1.63;
+      mesh(group,new THREE.BoxGeometry(major?.035:.018,.018,major?.16:.09),brass,
+        [Math.sin(a)*r,1.965,Math.cos(a)*r],[0,a,0]);
+    }
+
+    const centreY=2.58;
+    const ringA=new THREE.Group();ringA.position.set(0,centreY,0);group.add(ringA);
+    mesh(ringA,new THREE.TorusGeometry(.91,.045,10,64),brass,[0,0,0]);
+    ringA.rotation.z=.22;
+    const ringB=new THREE.Group();ringB.position.set(0,centreY,0);group.add(ringB);
+    mesh(ringB,new THREE.TorusGeometry(.76,.035,9,64),pale,[0,0,0]);
+    ringB.rotation.set(.16,Math.PI/2,.48);
+    const ringC=new THREE.Group();ringC.position.set(0,centreY,0);group.add(ringC);
+    mesh(ringC,new THREE.TorusGeometry(.58,.03,8,56),brass,[0,0,0]);
+    ringC.rotation.set(Math.PI/2,.18,-.28);
+    World.astrolabeRings=[ringA,ringB,ringC];
+
+    mesh(group,new THREE.SphereGeometry(.2,20,16),pale,[0,centreY,.04]);
+    mesh(group,new THREE.ConeGeometry(.105,.42,8),brass,[0,centreY+.37,.02]);
+    mesh(group,new THREE.TorusGeometry(.28,.018,6,32),pale,[0,centreY,0],[Math.PI/2,0,0]);
+
+    const plaque=document.createElement("canvas");plaque.width=512;plaque.height=128;
+    const ctx=plaque.getContext("2d");
+    ctx.fillStyle="#d0bd91";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.font="500 30px Georgia";ctx.fillText("THE CELESTIAL INDEX",256,43);
+    ctx.fillStyle="#8d8879";ctx.font="18px monospace";ctx.fillText("SKILLS / TOOLS / SYSTEMS",256,91);
+    const texture=new THREE.CanvasTexture(plaque);texture.colorSpace=THREE.SRGBColorSpace;
+    mesh(group,new THREE.PlaneGeometry(2.5,.48),
+      new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide}),
+      [0,1.3,1.05]);
+
+    const hit=addInteractable(group,"astrolabe",2.15);
+    hit.position.set(0,2.42,0);
+  }
+
+  function portalTexture() {
+    const canvas=document.createElement("canvas");canvas.width=512;canvas.height=768;
+    const c=canvas.getContext("2d");
+    c.clearRect(0,0,512,768);
+    const bg=c.createRadialGradient(255,360,15,255,360,390);
+    bg.addColorStop(0,"rgba(153,164,151,.72)");
+    bg.addColorStop(.34,"rgba(79,111,111,.58)");
+    bg.addColorStop(.72,"rgba(27,42,47,.88)");
+    bg.addColorStop(1,"rgba(8,13,19,.98)");
+    c.fillStyle=bg;c.fillRect(0,0,512,768);
+    const glow=c.createRadialGradient(250,370,4,250,370,185);
+    glow.addColorStop(0,"rgba(222,205,160,.34)");
+    glow.addColorStop(.45,"rgba(116,155,150,.13)");
+    glow.addColorStop(1,"rgba(116,155,150,0)");
+    c.fillStyle=glow;c.fillRect(0,0,512,768);
+    for(let i=0;i<24;i++){
+      c.beginPath();
+      c.ellipse(256,384,rand(48,230),rand(70,330),rand(-.22,.22),rand(0,Math.PI),rand(Math.PI,Math.PI*2));
+      c.strokeStyle="rgba(205,207,181,"+rand(.025,.12)+")";
+      c.lineWidth=rand(1,3);c.stroke();
+    }
+    for(let i=0;i<90;i++){
+      c.beginPath();c.arc(rand(40,472),rand(35,733),rand(.7,2.4),0,Math.PI*2);
+      c.fillStyle="rgba(230,220,190,"+rand(.12,.58)+")";c.fill();
+    }
+    const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+    return texture;
+  }
+
+  function makeMirrorPortal() {
+    // A single portal-console: the mirror is the entrance and the stone table its plinth.
+    const group=new THREE.Group();
+    group.position.set(5.15,0,-19.4);
+    World.scene.add(group);
+    World.portal=group;
+
+    const stone=mat(0x3e4240,.97,.035);
+    const dark=mat(0x202526,.9,.08);
+    const brass=mat(0xa68e65,.34,.76);
+    const frame=mat(0x62665f,.48,.58,{emissive:0x171d1b,emissiveIntensity:.22});
+    const glow=new THREE.MeshBasicMaterial({
+      map:portalTexture(),transparent:true,opacity:.96,side:THREE.DoubleSide,
+      depthWrite:false,blending:THREE.AdditiveBlending
+    });
+
+    // The portal rises behind a low console table.
+    mesh(group,new THREE.BoxGeometry(4.55,.42,1.55),stone,[0,1.43,1.05]);
+    mesh(group,new THREE.BoxGeometry(4.72,.12,1.67),brass,[0,1.7,1.05]);
+    for(const x of [-1.72,1.72]){
+      for(const z of [.52,1.58]){
+        mesh(group,new THREE.BoxGeometry(.34,1.25,.34),stone,[x,.76,z]);
+        mesh(group,new THREE.BoxGeometry(.46,.14,.46),dark,[x,.14,z]);
+      }
+    }
+    // Three small inlaid nodes on the console correspond to the portal destinations.
+    const nodeMaterials=[
+      mat(0x8e9d9b,.3,.72,{emissive:0x293e40,emissiveIntensity:.3}),
+      mat(0xb59c70,.3,.72,{emissive:0x3e3020,emissiveIntensity:.28}),
+      mat(0xa1a7a0,.3,.72,{emissive:0x303b36,emissiveIntensity:.28})
+    ];
+    [-1.18,0,1.18].forEach((x,i)=>{
+      mesh(group,new THREE.CylinderGeometry(.25,.29,.09,24),dark,[x,1.805,1.05]);
+      mesh(group,new THREE.TorusGeometry(.19,.025,7,32),nodeMaterials[i],[x,1.87,1.05],[Math.PI/2,0,0]);
+      mesh(group,new THREE.SphereGeometry(.105,16,12),nodeMaterials[i],[x,1.89,1.05]);
+    });
+
+    // Upright stone shoulders hold the oval metal frame.
+    for(const x of [-1.38,1.38]){
+      mesh(group,new THREE.BoxGeometry(.42,2.25,.56),stone,[x,2.7,0]);
+      mesh(group,new THREE.BoxGeometry(.58,.2,.72),brass,[x,3.78,0]);
+    }
+    mesh(group,new THREE.BoxGeometry(3.22,.3,.68),dark,[0,1.7,0]);
+    mesh(group,new THREE.BoxGeometry(3.48,.16,.78),stone,[0,1.82,0]);
+    const outer=mesh(group,new THREE.TorusGeometry(1.34,.17,14,72),frame,
+      [0,3.63,-.05],null,[1.02,1.42,1]);
+    const inner=mesh(group,new THREE.TorusGeometry(1.2,.045,9,72),brass,
+      [0,3.63,.015],null,[1.02,1.42,1]);
+    mesh(group,new THREE.PlaneGeometry(2.48,3.43),glow,[0,3.63,.035]);
+    // A narrow carved lintel gives the portal a grounded silhouette.
+    mesh(group,new THREE.BoxGeometry(3.7,.24,.82),dark,[0,5.62,0]);
+    mesh(group,new THREE.BoxGeometry(3.95,.14,.94),stone,[0,5.8,0]);
+    const sideRing=mesh(group,new THREE.TorusGeometry(.17,.035,7,28),brass,[0,1.96,1.86],[Math.PI/2,0,0]);
+    const hit=addInteractable(group,"portal",1.9);
+    hit.position.set(0,3.6,.12);
+  }
+
   function makeReturnStone(parent,position,stone,brass) {
     const group=new THREE.Group();group.position.set(...position);parent.add(group);
     mesh(group,new THREE.CylinderGeometry(.48,.56,.18,8),stone,[0,0,0]);
@@ -603,6 +756,26 @@
     event("timeline",{slot:World.timelineSlot});
   }
 
+  function enterAstrolabe() {
+    if(World.mode!=="world" || World.travel<.08)return;
+    World.mode="astrolabe";World.yaw=0;World.pitch=0;
+    World.camera.up.set(0,1,0);
+    const p=World.astrolabe.getWorldPosition(new THREE.Vector3());
+    const targetX=p.x+2.5;
+    tweenFocus([targetX,p.y+7.0,p.z+7.8],[targetX,p.y+2.35,p.z],1.45);
+    event("mode",{mode:"astrolabe"});
+  }
+
+  function enterPortal() {
+    if(World.mode!=="world" || World.travel<.08)return;
+    World.mode="portal";World.yaw=0;World.pitch=0;
+    World.camera.up.set(0,1,0);
+    const p=World.portal.getWorldPosition(new THREE.Vector3());
+    const targetX=p.x+2.35;
+    tweenFocus([targetX,p.y+4.35,p.z+9.2],[targetX,p.y+2.9,p.z],1.45);
+    event("mode",{mode:"portal"});
+  }
+
   function enterPainting() {
     if(World.mode!=="world" || World.travel<.08)return;
     World.mode="painting";World.yaw=0;World.pitch=0;
@@ -636,6 +809,8 @@
   function interact(action) {
     if(action==="watch")enterWatch();
     else if(action==="painting")enterPainting();
+    else if(action==="astrolabe")enterAstrolabe();
+    else if(action==="portal")enterPortal();
     else if(action==="return") {
       if(World.mode!=="world")leaveInspection();
       else {World.travel=0;const pose=poseAt(0);tweenFocus(pose.p.toArray(),pose.target.toArray(),1.1);}
@@ -645,6 +820,15 @@
 
   function projectStep(delta) {
     event("project-step",{delta});
+  }
+
+  function updateAstrolabe(deltaY) {
+    if(!World.astrolabeRings.length)return;
+    const turn=clamp(deltaY,-140,140)*.0025;
+    World.astrolabeRings.forEach((ring,i)=>{
+      ring.rotation.y+=(i===1?-1:1)*turn;
+      ring.rotation.z+=(i===2?.3:-.12)*turn;
+    });
   }
 
   function updateWatch(deltaY) {
@@ -673,6 +857,10 @@
     }else if(World.mode==="painting"){
       World.projectWheelAccum += e.deltaY;
       if(Math.abs(World.projectWheelAccum)>85){projectStep(World.projectWheelAccum>0?1:-1);World.projectWheelAccum=0;}
+    }else if(World.mode==="astrolabe"){
+      updateAstrolabe(e.deltaY);
+    }else if(World.mode==="portal"){
+      return;
     }else{
       setTravel(World.travel+e.deltaY*.00072);
     }
@@ -707,7 +895,13 @@
     const crosshair=document.getElementById("crosshair");
     if(prompt){
       if(action){
-        const labels={watch:"OPEN THE POCKET WATCH",painting:World.travel<.08?"PRESS ↓ TO APPROACH":"VIEW THE PROJECTS",return:"RETURN TO THE BEGINNING"};
+        const labels={
+          watch:"OPEN THE POCKET WATCH",
+          painting:World.travel<.08?"PRESS ↓ TO APPROACH":"VIEW THE PROJECTS",
+          astrolabe:World.travel<.08?"PRESS ↓ TO APPROACH":"READ THE ASTROLABE",
+          portal:World.travel<.08?"PRESS ↓ TO APPROACH":"ENTER THE PORTAL",
+          return:"RETURN TO THE BEGINNING"
+        };
         if(promptText)promptText.textContent=labels[action]||"INSPECT";
         prompt.classList.add("visible");
       }else prompt.classList.remove("visible");
@@ -729,6 +923,8 @@
         World.drag.stepAccum=(World.drag.stepAccum||0)+dy;
         if(World.drag.stepAccum < -58){projectStep(1);World.drag.stepAccum=0;}
         else if(World.drag.stepAccum > 58){projectStep(-1);World.drag.stepAccum=0;}
+      }else if(e.pointerType==="touch" && World.mode==="astrolabe"){
+        updateAstrolabe(-dy*2.2);
       }else if(World.mode==="world"){
         World.yaw=clamp(World.yaw-dx*.0025,-.8,.8);
         World.pitch=clamp(World.pitch+dy*.0017,-.45,.45);
@@ -779,6 +975,7 @@
       });
       if(World.dust)World.dust.rotation.y=Math.sin(time*.035)*.018;
       if(World.projection)World.projection.rotation.y=Math.sin(time*.14)*.025;
+      World.astrolabeRings.forEach((ring,i)=>{ring.rotation.y+=(i%2?-.00055:.0007);});
     }
     if(World.mode==="world" && !World.manualFocus){
       const pose=poseAt(World.travel);
@@ -821,6 +1018,8 @@
       makeArchitecture();
       makeStoneTable();
       makePaintingPillar();
+      makeAstrolabeTable();
+      makeMirrorPortal();
       makeFog();
       makeDust();
       makeHologramStage();
