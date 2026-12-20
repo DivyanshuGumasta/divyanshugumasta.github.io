@@ -28,17 +28,17 @@
     const project = projects[projectIndex];
 
     byId("project-count").textContent = String(projectIndex + 1).padStart(2, "0") + " / " + String(projects.length).padStart(2, "0");
-    byId("book-title").textContent = project.title;
-    byId("book-subtitle").textContent = project.subtitle;
+    byId("painting-title").textContent = project.title;
+    byId("painting-subtitle").textContent = project.subtitle;
 
-    const description = byId("book-description");
+    const description = byId("painting-description");
     description.replaceChildren(...project.description.map(line => {
       const p = document.createElement("p");
       p.textContent = line;
       return p;
     }));
 
-    const stack = byId("book-stack");
+    const stack = byId("painting-stack");
     stack.replaceChildren(...project.stack.map(item => {
       const span = document.createElement("span");
       span.textContent = item;
@@ -70,9 +70,9 @@
 
   function showMode(mode) {
     const isWatch = mode === "watch";
-    const isBook = mode === "book";
+    const isPainting = mode === "painting";
     const watchPanel = byId("watch-panel");
-    const bookPanel = byId("book-panel");
+    const paintingPanel = byId("painting-panel");
     const controls = byId("controls-hint");
     const travel = document.querySelector(".travel-indicator");
     const intro = byId("intro-mark");
@@ -80,7 +80,7 @@
     lastFocused = document.activeElement;
 
     setPanel(watchPanel, isWatch);
-    setPanel(bookPanel, isBook);
+    setPanel(paintingPanel, isPainting);
     controls.classList.toggle("is-hidden", mode !== "world");
     travel.style.opacity = mode === "world" ? ".7" : "0";
     prompt.classList.remove("visible");
@@ -89,9 +89,9 @@
     if (mode === "watch") {
       updateTimeline(world.timelineSlot);
       window.setTimeout(() => byId("watch-panel").querySelector("[data-close]").focus(), 420);
-    } else if (mode === "book") {
+    } else if (mode === "painting") {
       updateProject(projectIndex);
-      window.setTimeout(() => byId("book-panel").querySelector("[data-close]").focus(), 420);
+      window.setTimeout(() => byId("painting-panel").querySelector("[data-close]").focus(), 420);
     } else if (lastFocused && typeof lastFocused.focus === "function") {
       lastFocused.focus({ preventScroll: true });
     }
@@ -122,7 +122,7 @@
       if (event.key === "Escape" && world.mode !== "world") {
         world.leaveInspection();
       }
-      if (world.mode === "book" && (event.key === "ArrowRight" || event.key === "ArrowLeft")) {
+      if (world.mode === "painting" && (event.key === "ArrowRight" || event.key === "ArrowLeft")) {
         stepProject(event.key === "ArrowRight" ? 1 : -1);
       }
       if (world.mode === "watch" && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
