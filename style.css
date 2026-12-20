@@ -77,14 +77,19 @@ button:focus-visible, a:focus-visible { outline:1px solid var(--brass-light); ou
 .timeline-readout h3 { margin:0 0 9px; font:18px var(--serif); font-weight:500; }
 .timeline-readout div p:last-child { margin:0; color:var(--muted); font-size:10px; line-height:1.8; }
 .panel-bottomline { display:flex; justify-content:space-between; gap:10px; margin-top:19px; color:rgba(225,221,211,.37); font:6px var(--mono); letter-spacing:.12em; }
-.book-count { display:flex; justify-content:space-between; max-width:200px; margin:0 0 11px; color:rgba(216,189,139,.6); font:7px var(--mono); letter-spacing:.13em; }
-.book-panel .panel-body h2 { margin-bottom:8px; }
-.book-subtitle { margin:0 0 19px; color:#d0c8b7; font:14px var(--serif); line-height:1.4; }
-.book-description { color:var(--muted); font-size:10px; line-height:1.85; }
-.book-description p { margin:0 0 9px; }
-.book-stack { display:flex; flex-wrap:wrap; gap:6px; margin-top:17px; }
-.book-stack span { padding:6px 7px; border:1px solid rgba(218,210,194,.14); color:#bdb8ad; font:7px var(--mono); }
-.book-controls { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:23px; padding-top:16px; border-top:1px solid var(--line); }
+.project-count { display:flex; justify-content:space-between; max-width:220px; margin:0 0 10px; color:rgba(216,189,139,.6); font:7px var(--mono); letter-spacing:.13em; }
+.painting-panel { top:auto; right:auto; left:50%; bottom:clamp(18px,4vh,42px); width:min(790px,calc(100vw - 52px)); max-height:min(39vh,410px); padding:17px 22px 15px; transform:translate(-50%,18px); }
+.painting-panel.is-open { transform:translate(-50%,0); }
+.painting-panel .panel-body { padding-top:17px; }
+.painting-info-grid { display:grid; grid-template-columns:minmax(205px,.82fr) minmax(290px,1.18fr); gap:28px; align-items:start; }
+.painting-heading .eyebrow { margin-bottom:12px; }
+.painting-heading h2 { margin:0 0 7px; font-size:clamp(29px,3vw,40px); }
+.painting-subtitle { margin:0; color:#d0c8b7; font:13px var(--serif); line-height:1.45; }
+.painting-description { max-height:105px; overflow:auto; color:var(--muted); font-size:10px; line-height:1.75; }
+.painting-description p { margin:0 0 8px; }
+.painting-stack { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+.painting-stack span { padding:5px 7px; border:1px solid rgba(218,210,194,.14); color:#bdb8ad; font:7px var(--mono); }
+.project-controls { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:14px; padding-top:11px; border-top:1px solid var(--line); }
 .project-step { display:flex; align-items:center; gap:7px; border:0; background:transparent; color:rgba(230,225,214,.65); cursor:pointer; font:7px var(--mono); letter-spacing:.12em; }
 .project-step span { color:var(--brass-light); }
 .project-step:hover { color:#fff; }
@@ -140,8 +145,12 @@ button:focus-visible, a:focus-visible { outline:1px solid var(--brass-light); ou
   .panel-instruction { margin-bottom:18px; }
   .timeline-readout { padding:13px 0 15px; }
   .readout-time { font-size:26px; }
-  .book-panel .panel-body h2 { font-size:32px; }
-  .book-description { max-height:100px; overflow:auto; }
+  .painting-panel { left:12px; right:12px; bottom:12px; width:auto; max-height:min(58vh,600px); padding:15px 16px 13px; transform:translateY(18px); }
+  .painting-panel.is-open { transform:translateY(0); }
+  .painting-info-grid { grid-template-columns:1fr; gap:12px; }
+  .painting-heading h2 { font-size:32px; }
+  .painting-description { max-height:95px; }
+  .painting-panel .panel-body { padding-top:15px; }
   .panel-bottomline { font-size:5px; }
   .return-notice { top:10%; font-size:6px; }
 }
