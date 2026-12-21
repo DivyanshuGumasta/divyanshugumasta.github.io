@@ -188,7 +188,10 @@
             onStateChange: event => {
               if (event.data === YT.PlayerState.PLAYING) {
                 setAmbientButton(true, "AMBIENCE ON");
-              } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+              } else if (event.data === YT.PlayerState.PAUSED) {
+                setAmbientButton(false, "AMBIENCE OFF");
+                ambientHost.hidden = true;
+              } else if (event.data === YT.PlayerState.ENDED) {
                 setAmbientButton(false, "AMBIENCE OFF");
               }
             },
@@ -210,6 +213,7 @@
       if (ambientLoading) return;
       if (ambientPlayer && ambientPlayer.getPlayerState() === window.YT.PlayerState.PLAYING) {
         ambientPlayer.pauseVideo();
+        ambientHost.hidden = true;
       } else {
         turnAmbientOn();
       }
