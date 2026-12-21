@@ -37,7 +37,17 @@ button:focus-visible, a:focus-visible { outline:1px solid var(--brass-light); ou
 .identity-links { display:flex; gap:13px; margin-top:5px; }
 .identity-links a { color:rgba(216,210,198,.4); font:9px var(--mono); letter-spacing:.12em; transition:color .2s ease; }
 .identity-links a:hover { color:var(--brass-light); }
-.world-index { position:absolute; z-index:10; top:42px; right:40px; display:flex; align-items:center; gap:11px; color:rgba(225,221,211,.43); font:10px var(--mono); letter-spacing:.2em; pointer-events:none; }
+.world-index { position:absolute; z-index:10; top:42px; right:40px; display:flex; align-items:center; gap:15px; color:rgba(225,221,211,.43); font:10px var(--mono); letter-spacing:.2em; pointer-events:auto; }
+.ambient-control { display:flex; flex-direction:column; align-items:center; gap:5px; flex:0 0 auto; letter-spacing:normal; }
+.ambient-toggle { display:flex; align-items:center; justify-content:center; gap:8px; padding:7px 10px; border:1px solid rgba(216,189,139,.34); background:rgba(7,8,10,.72); color:rgba(230,225,214,.76); cursor:pointer; font:10px var(--mono); letter-spacing:.1em; line-height:1.2; transition:border-color .2s ease,color .2s ease,background .2s ease; }
+.ambient-toggle:hover, .ambient-toggle[aria-pressed="true"] { border-color:rgba(216,189,139,.78); color:var(--brass-light); background:rgba(16,16,15,.9); }
+.ambient-toggle:disabled { opacity:.65; cursor:wait; }
+.ambient-symbol { color:var(--brass-light); font-size:13px; line-height:1; }
+.ambient-credit { color:rgba(216,210,198,.48); font:8px var(--mono); letter-spacing:.08em; white-space:nowrap; transition:color .2s ease; }
+.ambient-credit:hover { color:var(--brass-light); }
+.ambient-player { position:fixed; z-index:70; top:102px; right:40px; width:320px; height:200px; background:#050505; box-shadow:0 14px 50px rgba(0,0,0,.55); }
+.ambient-player[hidden] { display:none; }
+#ambient-youtube-player, #ambient-youtube-player iframe { display:block; width:320px; height:200px; border:0; }
 .index-rule { width:36px; height:1px; background:rgba(216,189,139,.45); }
 .intro-mark { position:absolute; z-index:8; left:9vw; top:24%; max-width:400px; pointer-events:none; transition:opacity .7s ease,transform .7s ease; }
 .intro-mark.is-dimmed { opacity:0; transform:translateY(-12px); }
@@ -121,6 +131,8 @@ button:focus-visible, a:focus-visible { outline:1px solid var(--brass-light); ou
 @media(max-width:850px) {
   .identity { top:24px; left:23px; }
   .world-index { top:32px; right:24px; }
+  .ambient-control { position:fixed; top:76px; right:24px; align-items:flex-end; }
+  .ambient-player { top:112px; right:24px; }
   .intro-mark { left:7vw; top:20%; }
   .intro-mark h1 { font-size:clamp(55px,10vw,82px); }
   .controls-hint { left:23px; bottom:23px; }
@@ -137,6 +149,11 @@ button:focus-visible, a:focus-visible { outline:1px solid var(--brass-light); ou
   .identity-links { gap:9px; }
   .identity-links a { font-size:8px; }
   .world-index { top:25px; right:16px; font-size:9px; gap:7px; }
+  .ambient-control { top:67px; right:16px; }
+  .ambient-toggle { padding:6px 8px; font-size:9px; }
+  .ambient-credit { font-size:7px; }
+  .ambient-player { top:106px; right:12px; width:min(320px,calc(100vw - 24px)); height:200px; }
+  #ambient-youtube-player, #ambient-youtube-player iframe { width:min(320px,calc(100vw - 24px)); height:200px; }
   .index-rule { width:17px; }
   .intro-mark { left:25px; top:19%; max-width:75vw; }
   .intro-mark h1 { font-size:clamp(54px,15vw,76px); }
