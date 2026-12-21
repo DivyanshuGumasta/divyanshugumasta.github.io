@@ -31,11 +31,21 @@
       </div>
     </header>
 
-    <div class="world-index" aria-hidden="true">
-      <span>THE GREY ARCHIVE</span>
-      <span class="index-rule"></span>
-      <span id="world-depth">DEPTH 00.0</span>
+    <div class="world-index">
+      <div class="ambient-control">
+        <button class="ambient-toggle" id="ambient-toggle" type="button" aria-pressed="false" aria-label="Turn ambient music on">
+          <span class="ambient-symbol" aria-hidden="true">♫</span>
+          <span id="ambient-toggle-label">AMBIENCE OFF</span>
+        </button>
+        <a class="ambient-credit" href="https://pixabay.com/music/main-title-dark-trailer-637781/" target="_blank" rel="noopener noreferrer">DARK TRAILER · THE_MOUNTAIN / PIXABAY ↗</a>
+      </div>
+      <div class="archive-depth" aria-hidden="true">
+        <span>THE GREY ARCHIVE</span>
+        <span class="index-rule"></span>
+        <span id="world-depth">DEPTH 00.0</span>
+      </div>
     </div>
+    <audio id="ambient-audio" src="the_mountain-dark-trailer-637781.mp3" preload="none" loop></audio>
 
     <section class="intro-mark" id="intro-mark" aria-label="Introduction">
       <p class="eyebrow">A PLACE BETWEEN WORLDS</p>
