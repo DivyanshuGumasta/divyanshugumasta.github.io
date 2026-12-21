@@ -31,7 +31,14 @@
       </div>
     </header>
 
-    <div class="world-index" aria-hidden="true">
+    <div class="world-index">
+      <div class="ambient-control">
+        <button class="ambient-toggle" id="ambient-toggle" type="button" aria-pressed="false" aria-controls="ambient-player">
+          <span class="ambient-symbol" aria-hidden="true">♫</span>
+          <span id="ambient-toggle-label">AMBIENCE OFF</span>
+        </button>
+        <a class="ambient-credit" href="https://www.youtube.com/watch?v=Uk5zngU-aAE" target="_blank" rel="noopener noreferrer">DYLAN OWENS · BLACK FINGERPRINT ↗</a>
+      </div>
       <span>THE GREY ARCHIVE</span>
       <span class="index-rule"></span>
       <span id="world-depth">DEPTH 00.0</span>
@@ -146,6 +153,9 @@
       </div>
     </section>
 
+    <div class="ambient-player" id="ambient-player" hidden aria-label="YouTube player for Black Fingerprint by Dylan Owens">
+      <div id="ambient-youtube-player"></div>
+    </div>
     <div class="return-notice" id="return-notice" aria-live="polite">THE ARCHIVE IS QUIET AGAIN.</div>
     <div class="loading-screen" id="loading-screen">
       <div class="loading-emblem">D</div>
