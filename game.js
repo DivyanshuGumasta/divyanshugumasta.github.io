@@ -117,6 +117,47 @@
     buildProjectDots();
     updateProject(0);
 
+    const ambientAudio = byId("ambient-audio");
+    const ambientButton = byId("ambient-toggle");
+    const ambientLabel = byId("ambient-toggle-label");
+
+    if (ambientAudio && ambientButton) {
+      ambientAudio.volume = 0.28;
+      ambientAudio.loop = true;
+
+      const setAmbientState = (playing) => {
+        ambientButton.setAttribute("aria-pressed", String(playing));
+        ambientButton.setAttribute("aria-label", playing ? "Turn ambient music off" : "Turn ambient music on");
+        ambientLabel.textContent = playing ? "AMBIENCE ON" : "AMBIENCE OFF";
+      };
+
+      ambientButton.addEventListener("click", async () => {
+        if (!ambientAudio.paused) {
+          ambientAudio.pause();
+          return;
+        }
+
+        ambientButton.disabled = true;
+        ambientLabel.textContent = "LOADING…";
+        try {
+          await ambientAudio.play();
+        } catch (error) {
+          console.warn("Ambient audio could not be started:", error);
+          ambientLabel.textContent = "TAP TO RETRY";
+        } finally {
+          ambientButton.disabled = false;
+        }
+      });
+
+      ambientAudio.addEventListener("play", () => setAmbientState(true));
+      ambientAudio.addEventListener("pause", () => setAmbientState(false));
+      ambientAudio.addEventListener("ended", () => setAmbientState(false));
+      ambientAudio.addEventListener("error", () => {
+        setAmbientState(false);
+        ambientLabel.textContent = "AUDIO UNAVAILABLE";
+      });
+    }
+
 
 
     byId("project-prev").addEventListener("click", () => stepProject(-1));
