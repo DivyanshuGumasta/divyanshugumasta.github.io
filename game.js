@@ -117,6 +117,104 @@
     buildProjectDots();
     updateProject(0);
 
+    // The YouTube player is created only after the visitor requests playback.
+    // It stays visible with native controls and attribution while active.
+    const ambientButton = byId("ambient-toggle");
+    const ambientLabel = byId("ambient-toggle-label");
+    const ambientHost = byId("ambient-player");
+    let ambientPlayer = null;
+    let ambientLoading = false;
+    let youtubeApiPromise = null;
+
+    function setAmbientButton(playing, label) {
+      ambientButton.setAttribute("aria-pressed", String(playing));
+      ambientLabel.textContent = label || (playing ? "AMBIENCE ON" : "AMBIENCE OFF");
+      ambientButton.disabled = false;
+    }
+
+    function loadYouTubeApi() {
+      if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+      if (youtubeApiPromise) return youtubeApiPromise;
+      youtubeApiPromise = new Promise((resolve, reject) => {
+        const previousReady = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = () => {
+          if (typeof previousReady === "function") previousReady();
+          resolve(window.YT);
+        };
+        const script = document.createElement("script");
+        script.src = "https://www.youtube.com/iframe_api";
+        script.async = true;
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+      return youtubeApiPromise;
+    }
+
+    async function turnAmbientOn() {
+      if (ambientLoading) return;
+      ambientHost.hidden = false;
+      ambientLoading = true;
+      ambientButton.disabled = true;
+      ambientLabel.textContent = "LOADING PLAYER";
+      try {
+        const YT = await loadYouTubeApi();
+        if (ambientPlayer) {
+          ambientPlayer.playVideo();
+          ambientLoading = false;
+          ambientButton.disabled = false;
+          return;
+        }
+        ambientPlayer = new YT.Player("ambient-youtube-player", {
+          width: "320",
+          height: "200",
+          videoId: "Uk5zngU-aAE",
+          playerVars: {
+            autoplay: 1,
+            controls: 1,
+            loop: 1,
+            playlist: "Uk5zngU-aAE",
+            playsinline: 1,
+            rel: 0,
+            origin: window.location.origin
+          },
+          events: {
+            onReady: event => {
+              ambientLoading = false;
+              ambientButton.disabled = false;
+              event.target.setVolume(35);
+              event.target.playVideo();
+              setAmbientButton(false, "PRESS PLAY IN PLAYER");
+            },
+            onStateChange: event => {
+              if (event.data === YT.PlayerState.PLAYING) {
+                setAmbientButton(true, "AMBIENCE ON");
+              } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+                setAmbientButton(false, "AMBIENCE OFF");
+              }
+            },
+            onError: () => {
+              ambientLoading = false;
+              ambientHost.hidden = true;
+              setAmbientButton(false, "PLAYER UNAVAILABLE");
+            }
+          }
+        });
+      } catch (error) {
+        ambientLoading = false;
+        ambientHost.hidden = true;
+        setAmbientButton(false, "PLAYER UNAVAILABLE");
+      }
+    }
+
+    ambientButton.addEventListener("click", () => {
+      if (ambientLoading) return;
+      if (ambientPlayer && ambientPlayer.getPlayerState() === window.YT.PlayerState.PLAYING) {
+        ambientPlayer.pauseVideo();
+      } else {
+        turnAmbientOn();
+      }
+    });
+
 
 
     byId("project-prev").addEventListener("click", () => stepProject(-1));
